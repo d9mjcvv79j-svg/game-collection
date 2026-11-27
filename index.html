@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#15171a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Game Shelf</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">GS</span><div><strong>GAME SHELF</strong><small>COLLECTION MANAGER</small></div></div>
+    <button id="addBtn" class="primary">＋ 登録</button>
+  </header>
+  <main>
+    <section class="toolbar">
+      <input id="searchInput" class="search" type="search" placeholder="タイトル・メーカー・感想などを検索">
+      <div class="filters">
+        <select id="platformFilter"><option value="">すべての機種</option></select>
+        <select id="statusFilter">
+          <option value="">すべてのプレイ状況</option>
+          <option>未プレイ</option><option>プレイ中</option><option>クリア済み</option>
+          <option>中断</option><option>積みゲー</option><option>未クリアで終了</option>
+        </select>
+        <select id="sortSelect">
+          <option value="registered-desc">登録日：新しい順</option>
+          <option value="title-asc">タイトル：昇順</option>
+          <option value="release-asc">発売日：古い順</option>
+          <option value="release-desc">発売日：新しい順</option>
+          <option value="registered-asc">登録日：古い順</option>
+        </select>
+      </div>
+      <div class="list-meta"><span id="countLabel">0本</span><div class="columns"><span>表示列</span><select id="columnsSelect"><option>3</option><option selected>4</option><option>5</option></select></div></div>
+    </section>
+    <section id="collection" class="collection" aria-live="polite"></section>
+    <section id="emptyState" class="empty" hidden><div class="empty-icon">▤</div><h2>コレクションはまだ空です</h2><p>「登録」からゲームを追加してください。</p><button class="primary" id="emptyAddBtn">最初のゲームを登録</button></section>
+  </main>
+
+  <dialog id="gameDialog">
+    <form id="gameForm" method="dialog">
+      <div class="dialog-head"><div><small id="dialogEyebrow">COLLECTION ITEM</small><h2 id="dialogTitle">ゲームを登録</h2></div><button type="button" class="icon-btn" id="closeDialog" aria-label="閉じる">×</button></div>
+      <input type="hidden" id="gameId">
+      <div class="form-grid">
+        <label class="wide">タイトル <input id="title" required maxlength="160" placeholder="ゲームタイトル"></label>
+        <label>プラットフォーム
+          <select id="platform" required>
+            <option value="">選択してください</option>
+            <option>PS4</option><option>PS5</option><option>Nintendo Switch</option><option>Nintendo Switch 2</option>
+            <option>Xbox One</option><option>Xbox Series X/S</option><option>その他</option>
+          </select>
+        </label>
+        <label>発売日 <input id="releaseDate" type="date"></label>
+        <label>メーカー <input id="publisher" placeholder="メーカー名"></label>
+        <label>開発会社 <input id="developer" placeholder="開発会社名"></label>
+        <label>ジャンル <input id="genre" placeholder="例：アクション"></label>
+        <label>シリーズ <input id="series" placeholder="シリーズ名"></label>
+        <label>プレイ状況
+          <select id="status"><option>未プレイ</option><option>プレイ中</option><option>クリア済み</option><option>中断</option><option>積みゲー</option><option>未クリアで終了</option></select>
+        </label>
+        <label>評価
+          <select id="rating"><option value="">未評価</option><option>クソゲー</option><option>凡ゲー</option><option>良ゲー</option><option>神ゲー</option></select>
+        </label>
+        <label class="wide">パッケージ画像 <input id="cover" type="file" accept="image/*"></label>
+        <label class="wide">作品説明 <textarea id="description" rows="3"></textarea></label>
+        <label class="wide">感想・メモ <textarea id="notes" rows="4" placeholder="自由に記録できます"></textarea></label>
+        <label class="wide">グループ（カンマ区切り） <input id="groups" placeholder="お気に入り, ホラー"></label>
+      </div>
+      <div class="dialog-actions"><button type="button" class="danger ghost" id="deleteBtn" hidden>削除</button><span></span><button type="button" class="ghost" id="cancelBtn">キャンセル</button><button class="primary" id="saveBtn" type="submit">保存</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <footer><span>GAME SHELF BETA</span><span>データはこの端末のブラウザ内に保存されます</span></footer>
+  <script src="./app.js"></script>
+</body>
+</html>
