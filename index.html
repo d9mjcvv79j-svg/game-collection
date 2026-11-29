@@ -28,6 +28,8 @@
     .gs-detail-value{white-space:pre-wrap;overflow-wrap:anywhere}
     .gs-detail-notes{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
     .game-card{cursor:pointer}
+    .filters{display:flex;flex-wrap:wrap;gap:8px}
+    .filters select{max-width:100%}
     @media(max-width:560px){.gs-detail-hero{grid-template-columns: minmax(105px,36%) 1fr;gap:14px}.gs-detail-grid{grid-template-columns:1fr}.gs-detail{padding-top:8px}}
   </style>
 
@@ -48,6 +50,9 @@
           <option>未プレイ</option><option>プレイ中</option><option>クリア済み</option>
           <option>中断</option><option>積みゲー</option><option>未クリアで終了</option>
         </select>
+        <select id="publisherFilter"><option value="">すべてのメーカー</option></select>
+        <select id="developerFilter"><option value="">すべての開発会社</option></select>
+        <select id="genreFilter"><option value="">すべてのジャンル</option></select>
         <select id="sortSelect">
           <option value="registered-desc">登録日：新しい順</option>
           <option value="title-asc">タイトル：昇順</option>
