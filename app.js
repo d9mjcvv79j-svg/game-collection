@@ -16,7 +16,32 @@ function render(){const a=filtered(),root=$("collection");root.style.gridTemplat
 function openEditor(id){const g=games.find(x=>x.id===id);$("gameForm").reset();$("gameId").value=g?.id||"";$("dialogTitle").textContent=g?"ゲーム情報を編集":"ゲームを登録";$("dialogEyebrow").textContent=g?"EDIT COLLECTION ITEM":"NEW COLLECTION ITEM";$("deleteBtn").hidden=!g;fields.forEach(k=>$(k).value=g?.[k]|| (k==="status"?"未プレイ":""));$("groups").value=(g?.groups||[]).join(", ");$("cover").value="";$("gameDialog").showModal();}
 async function refresh(){games=await allGames();render();}
 $("addBtn").onclick=()=>openEditor();$("emptyAddBtn").onclick=()=>openEditor();$("closeDialog").onclick=$("cancelBtn").onclick=()=>$("gameDialog").close();
-$("gameForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("gameId").value||crypto.randomUUID(),old=games.find(g=>g.id===id);const g={...(old||{}),id,createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};fields.forEach(k=>g[k]=$(k).value.trim());g.groups=$("groups").value.split(",").map(x=>x.trim()).filter(Boolean);const file=$("cover").files[0];if(file){if(!file.type.startsWith("image/")){notify("画像ファイルを選択してください");return;}g.cover=file;}await saveGame(g);$("gameDialog").close();await refresh();notify(old?"変更を保存しました":"ゲームを登録しました");});
+async function handleSave(e){
+  if(e){e.preventDefault();e.stopPropagation();}
+  const btn=$("saveBtn");
+  if(btn.disabled)return;
+  btn.disabled=true;
+  try{
+    const id=$("gameId").value||crypto.randomUUID(),old=games.find(g=>g.id===id);
+    const g={...(old||{}),id,createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};
+    fields.forEach(k=>g[k]=$(k).value.trim());
+    g.groups=$("groups").value.split(",").map(x=>x.trim()).filter(Boolean);
+    const file=$("cover").files[0];
+    if(file){
+      if(!file.type.startsWith("image/")){notify("画像ファイルを選択してください");return;}
+      g.cover=file;
+    }
+    await saveGame(g);
+    $("gameDialog").close();
+    await refresh();
+    notify(old?"変更を保存しました":"ゲームを登録しました");
+  }catch(err){
+    console.error("Save failed:",err);
+    notify("保存に失敗しました。画像サイズやブラウザの状態を確認してください");
+  }finally{btn.disabled=false;}
+}
+$("gameForm").addEventListener("submit",handleSave);
+$("saveBtn").addEventListener("click",handleSave);
 $("deleteBtn").onclick=async()=>{const id=$("gameId").value;if(!id)return;if(confirm("このゲームをコレクションから削除しますか？")){await deleteGame(id);$("gameDialog").close();await refresh();notify("削除しました");}};
 ["searchInput","platformFilter","statusFilter","sortSelect","columnsSelect"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",()=>{if(id==="sortSelect")localStorage.setItem("gs-sort",$(id).value);if(id==="columnsSelect")localStorage.setItem("gs-cols",$(id).value);render();}));
 (async()=>{try{db=await openDB();$("sortSelect").value=localStorage.getItem("gs-sort")||"registered-desc";$("columnsSelect").value=localStorage.getItem("gs-cols")||"4";await refresh();if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});}catch(e){console.error(e);notify("データベースを初期化できませんでした");}})();
