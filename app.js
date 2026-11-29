@@ -12,9 +12,55 @@ function notify(msg){const t=$("toast");t.textContent=msg;t.classList.add("show"
 function formatYear(d){return d?String(d).slice(0,4):"発売年不明";}
 function filtered(){const q=$("searchInput").value.trim().toLowerCase(),p=$("platformFilter").value,s=$("statusFilter").value,sort=$("sortSelect").value;let a=games.filter(g=>(!p||g.platform===p)&&(!s||g.status===s));if(q)a=a.filter(g=>[...fields,...(g.groups||[])].some(k=>String(g[k]||"").toLowerCase().includes(q)));a.sort((x,y)=>{if(sort==="title-asc")return x.title.localeCompare(y.title,"ja");if(sort==="release-asc")return (x.releaseDate||"9999").localeCompare(y.releaseDate||"9999");if(sort==="release-desc")return (y.releaseDate||"").localeCompare(x.releaseDate||"");if(sort==="registered-asc")return x.createdAt-y.createdAt;return y.createdAt-x.createdAt;});return a;}
 function placeholder(title){return `<div class="placeholder"><span class="pmark">GAME SHELF</span><span class="ptitle">${esc(title||"NO IMAGE")}</span></div>`;}
-function render(){const a=filtered(),root=$("collection");root.style.gridTemplateColumns=`repeat(${$("columnsSelect").value},minmax(0,1fr))`;root.innerHTML=a.map(g=>`<article class="game-card" data-id="${g.id}"><div class="cover-wrap">${g.cover?`<img src="${URL.createObjectURL(g.cover)}" alt="${esc(g.title)}のパッケージ画像">`:placeholder(g.title)}</div><div class="game-title">${esc(g.title)}</div><div class="game-sub">${esc(g.platform)} ・ ${esc(formatYear(g.releaseDate))}</div></article>`).join("");$("countLabel").textContent=`${a.length}本 / ${games.length}本`;$("emptyState").hidden=games.length!==0;root.hidden=games.length===0;root.querySelectorAll(".game-card").forEach(el=>el.addEventListener("click",()=>openEditor(el.dataset.id)));const platforms=[...new Set(games.map(g=>g.platform).filter(Boolean))].sort();const sel=$("platformFilter"),old=sel.value;sel.innerHTML='<option value="">すべての機種</option>'+platforms.map(p=>`<option>${esc(p)}</option>`).join("");sel.value=platforms.includes(old)?old:"";}
+function render(){const a=filtered(),root=$("collection");root.style.gridTemplateColumns=`repeat(${$("columnsSelect").value},minmax(0,1fr))`;root.innerHTML=a.map(g=>`<article class="game-card" data-id="${g.id}"><div class="cover-wrap">${g.cover?`<img src="${URL.createObjectURL(g.cover)}" alt="${esc(g.title)}のパッケージ画像">`:placeholder(g.title)}</div><div class="game-title">${esc(g.title)}</div><div class="game-sub">${esc(g.platform)} ・ ${esc(formatYear(g.releaseDate))}</div></article>`).join("");$("countLabel").textContent=`${a.length}本 / ${games.length}本`;$("emptyState").hidden=games.length!==0;root.hidden=games.length===0;root.querySelectorAll(".game-card").forEach(el=>el.addEventListener("click",()=>openDetail(el.dataset.id)));const platforms=[...new Set(games.map(g=>g.platform).filter(Boolean))].sort();const sel=$("platformFilter"),old=sel.value;sel.innerHTML='<option value="">すべての機種</option>'+platforms.map(p=>`<option>${esc(p)}</option>`).join("");sel.value=platforms.includes(old)?old:"";}
+
+let detailGameId=null, listScrollY=0;
+function detailField(label,value){
+  if(value===undefined||value===null||String(value).trim()==="")return "";
+  return `<div class="gs-detail-field"><span class="gs-detail-label">${esc(label)}</span><div class="gs-detail-value">${esc(value)}</div></div>`;
+}
+function openDetail(id){
+  const g=games.find(x=>x.id===id); if(!g)return;
+  detailGameId=id; listScrollY=window.scrollY;
+  $("collection").hidden=true; $("emptyState").hidden=true;
+  document.querySelector(".toolbar").hidden=true;
+  $("detailView").hidden=false;
+  const cover=g.cover?`<img class="gs-detail-cover" src="${URL.createObjectURL(g.cover)}" alt="${esc(g.title)}のパッケージ画像">`:`<div class="gs-detail-placeholder">${placeholder(g.title)}</div>`;
+  const badges=[g.status,g.rating].filter(Boolean).map(x=>`<span class="gs-detail-badge">${esc(x)}</span>`).join("");
+  $("detailContent").innerHTML=`
+    <div class="gs-detail-hero">
+      <div>${cover}</div>
+      <div>
+        <h1 class="gs-detail-title">${esc(g.title)}</h1>
+        <p class="gs-detail-sub">${esc(g.platform||"機種未設定")} ・ ${esc(formatYear(g.releaseDate))}</p>
+        <div class="gs-detail-badges">${badges}</div>
+        ${detailField("メーカー",g.publisher)}
+        ${detailField("開発会社",g.developer)}
+        ${detailField("ジャンル",g.genre)}
+        ${detailField("シリーズ",g.series)}
+      </div>
+    </div>
+    ${g.description?`<section class="gs-detail-section"><h3>作品説明</h3><div class="gs-detail-notes">${esc(g.description)}</div></section>`:""}
+    ${g.notes?`<section class="gs-detail-section"><h3>感想・メモ</h3><div class="gs-detail-notes">${esc(g.notes)}</div></section>`:""}
+    ${(g.groups||[]).length?`<section class="gs-detail-section"><h3>グループ</h3><div class="gs-detail-badges">${g.groups.map(x=>`<span class="gs-detail-badge">${esc(x)}</span>`).join("")}</div></section>`:""}
+    <section class="gs-detail-section"><h3>登録情報</h3><div class="gs-detail-grid">
+      ${detailField("登録日時",g.createdAt?new Date(g.createdAt).toLocaleString("ja-JP"):"")}
+      ${detailField("最終更新",g.updatedAt?new Date(g.updatedAt).toLocaleString("ja-JP"):"")}
+    </div></section>`;
+  window.scrollTo(0,0);
+}
+function closeDetail(){
+  $("detailView").hidden=true;
+  $("detailContent").innerHTML="";
+  document.querySelector(".toolbar").hidden=false;
+  $("collection").hidden=games.length===0;
+  $("emptyState").hidden=games.length!==0;
+  window.scrollTo(0,listScrollY);
+}
+
 function openEditor(id){const g=games.find(x=>x.id===id);$("gameForm").reset();$("gameId").value=g?.id||"";$("dialogTitle").textContent=g?"ゲーム情報を編集":"ゲームを登録";$("dialogEyebrow").textContent=g?"EDIT COLLECTION ITEM":"NEW COLLECTION ITEM";$("deleteBtn").hidden=!g;fields.forEach(k=>$(k).value=g?.[k]|| (k==="status"?"未プレイ":""));$("groups").value=(g?.groups||[]).join(", ");$("cover").value="";$("gameDialog").showModal();}
-async function refresh(){games=await allGames();render();}
+async function refresh(){games=await allGames();render();if(detailGameId && !$("detailView").hidden){const g=games.find(x=>x.id===detailGameId);if(g)openDetail(detailGameId);else closeDetail();}}
+$("detailBack").onclick=closeDetail;$("detailEdit").onclick=()=>{const id=detailGameId;closeDetail();openEditor(id);};
 $("addBtn").onclick=()=>openEditor();$("emptyAddBtn").onclick=()=>openEditor();$("closeDialog").onclick=$("cancelBtn").onclick=()=>$("gameDialog").close();
 async function handleSave(e){
   if(e){e.preventDefault();e.stopPropagation();}
