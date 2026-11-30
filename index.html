@@ -53,6 +53,7 @@
         <select id="publisherFilter"><option value="">すべてのメーカー</option></select>
         <select id="developerFilter"><option value="">すべての開発会社</option></select>
         <select id="genreFilter"><option value="">すべてのジャンル</option></select>
+        <select id="groupFilter"><option value="">すべてのグループ</option></select>
         <select id="sortSelect">
           <option value="registered-desc">登録日：新しい順</option>
           <option value="title-asc">タイトル：昇順</option>
@@ -64,6 +65,7 @@
       <div class="list-meta"><span id="countLabel">0本</span><div class="columns"><span>表示列</span><select id="columnsSelect"><option>3</option><option selected>4</option><option>5</option></select></div></div>
     </section>
     <section id="collection" class="collection" aria-live="polite"></section>
+    <section id="noResults" class="empty" hidden><div class="empty-icon">⌕</div><h2>該当するゲームがありません</h2><p>検索条件や絞り込み条件を変更してください。</p></section>
     <section id="detailView" class="gs-detail" hidden aria-live="polite">
       <div class="gs-detail-toolbar">
         <button type="button" id="detailBack" class="ghost">← 一覧に戻る</button>
