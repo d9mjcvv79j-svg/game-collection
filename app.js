@@ -1,7 +1,7 @@
 const DB_NAME="game-shelf-beta", DB_VERSION=1, STORE="games";
 const $=id=>document.getElementById(id);
 let db, games=[], toastTimer;
-const fields=["title","platform","releaseDate","publisher","developer","genre","series","status","rating","description","notes"];
+const fields=["title","platform","releaseDate","publisher","developer","genre","series","supportedLanguages","ageRating","playerCount","multiplayer","status","rating","description","notes"];
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 function tx(mode="readonly"){return db.transaction(STORE,mode).objectStore(STORE);}
 function allGames(){return new Promise((resolve,reject)=>{const r=tx().getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
@@ -41,6 +41,10 @@ function openDetail(id){
         ${detailField("開発会社",g.developer)}
         ${detailField("ジャンル",g.genre)}
         ${detailField("シリーズ",g.series)}
+        ${detailField("対応言語",g.supportedLanguages)}
+        ${detailField("年齢レーティング",g.ageRating)}
+        ${detailField("プレイ人数",g.playerCount)}
+        ${detailField("マルチプレイ",g.multiplayer)}
       </div>
     </div>
     ${g.description?`<section class="gs-detail-section"><h3>作品説明</h3><div class="gs-detail-notes">${esc(g.description)}</div></section>`:""}
