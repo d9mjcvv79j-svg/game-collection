@@ -244,13 +244,19 @@ async function handleSave(e){
     const file=$("cover").files[0];
     if(file){
       if(!file.type.startsWith("image/")){notify("パッケージ画像は画像ファイルを選択してください");return;}
-      g.cover=file;
+      // iPhone SafariでFileオブジェクトのIndexedDB保存が不安定な場合に備え、
+      // Fileから通常のBlobへ変換して保存する。
+      g.cover=file.slice(0,file.size,file.type);
       if(!g.primaryImageId)g.primaryImageId="legacy-cover";
     }
     const added=[...$("galleryFiles").files];
     if(added.some(f=>!f.type.startsWith("image/"))){notify("追加画像は画像ファイルを選択してください");return;}
     g.images=Array.isArray(g.images)?g.images:[];
-    added.forEach((f,i)=>g.images.push({id:crypto.randomUUID(),blob:f,name:f.name||`追加画像${g.images.length+i+1}`}));
+    added.forEach((f,i)=>g.images.push({
+      id:crypto.randomUUID(),
+      blob:f.slice(0,f.size,f.type),
+      name:f.name||`追加画像${g.images.length+i+1}`
+    }));
     await saveGame(g);
     $("gameDialog").close();
     await refresh();
