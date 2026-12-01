@@ -46,10 +46,6 @@
     .gs-protected-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     .gs-protected-list span{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(128,128,128,.16)}
     @media(max-width:560px){.gs-detail-hero{grid-template-columns: minmax(105px,36%) 1fr;gap:14px}.gs-detail-grid{grid-template-columns:1fr}.gs-detail{padding-top:8px}}
-
-    .topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-    .topbar-actions button{white-space:nowrap}
-    @media(max-width:420px){.topbar-actions{gap:5px}.topbar-actions button{padding-left:9px;padding-right:9px;font-size:12px}}
   </style>
 
   <title>Game Shelf</title>
@@ -57,7 +53,7 @@
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-mark">GS</span><div><strong>GAME SHELF</strong><small>COLLECTION MANAGER</small></div></div>
-    <div class="topbar-actions"><button type="button" id="backupBtn" class="ghost">バックアップ</button><button id="addBtn" class="primary">＋ 登録</button></div>
+    <button id="addBtn" class="primary">＋ 登録</button>
   </header>
   <main>
     <section class="toolbar">
