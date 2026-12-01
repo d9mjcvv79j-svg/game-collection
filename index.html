@@ -31,17 +31,6 @@
     .filters{display:flex;flex-wrap:wrap;gap:8px}
     .filters select{max-width:100%}
     .field-help{display:block;color:var(--muted,#777);font-size:12px;font-weight:400;margin-top:5px;line-height:1.5}
-    .gs-edit-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
-    .gs-edit-image{min-width:0;border:1px solid rgba(128,128,128,.28);border-radius:10px;padding:7px}
-    .gs-edit-image img{width:100%;height:110px;object-fit:contain;background:#202328;border-radius:6px}
-    .gs-edit-image-actions{display:flex;flex-direction:column;gap:5px;margin-top:6px;font-size:12px;overflow-wrap:anywhere}
-    .gs-edit-image-actions button{font-size:12px;padding:5px}
-    .gs-image-current{font-weight:700}
-    .gs-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px}
-    .gs-gallery-item{border:1px solid rgba(128,128,128,.25);border-radius:9px;background:transparent;padding:5px;color:inherit;text-align:center;min-width:0}
-    .gs-gallery-item.is-main{outline:2px solid currentColor}
-    .gs-gallery-item img{display:block;width:100%;height:110px;object-fit:contain;background:#202328;border-radius:5px}
-    .gs-gallery-item span{display:block;font-size:11px;margin-top:5px;overflow-wrap:anywhere}
     @media(max-width:560px){.gs-detail-hero{grid-template-columns: minmax(105px,36%) 1fr;gap:14px}.gs-detail-grid{grid-template-columns:1fr}.gs-detail{padding-top:8px}}
   </style>
 
@@ -129,11 +118,6 @@
           <select id="rating"><option value="">未評価</option><option>クソゲー</option><option>凡ゲー</option><option>良ゲー</option><option>神ゲー</option></select>
         </label>
         <label class="wide">パッケージ画像 <input id="cover" type="file" accept="image/*"></label>
-        <div class="wide gs-image-manager">
-          <label>追加画像（複数選択可） <input id="galleryFiles" type="file" accept="image/*" multiple></label>
-          <small class="field-help">スクリーンショットや別アングルの画像などを追加できます。登録済み画像のメイン指定・削除は下の一覧から行えます。</small>
-          <div id="existingImages" class="gs-edit-gallery"></div>
-        </div>
         <label class="wide">作品説明 <textarea id="description" rows="3"></textarea></label>
         <label class="wide">感想・メモ <textarea id="notes" rows="4" placeholder="自由に記録できます"></textarea></label>
         <label class="wide">グループ（カンマ区切り）

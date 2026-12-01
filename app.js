@@ -12,36 +12,10 @@ function notify(msg){const t=$("toast");t.textContent=msg;t.classList.add("show"
 function formatYear(d){return d?String(d).slice(0,4):"発売年不明";}
 function filtered(){const q=$("searchInput").value.trim().toLowerCase(),p=$("platformFilter").value,s=$("statusFilter").value,pub=$("publisherFilter").value,dev=$("developerFilter").value,genre=$("genreFilter").value,group=$("groupFilter").value,sort=$("sortSelect").value;let a=games.filter(g=>(!p||g.platform===p)&&(!s||g.status===s)&&(!pub||g.publisher===pub)&&(!dev||g.developer===dev)&&(!genre||g.genre===genre)&&(!group||(g.groups||[]).includes(group)));if(q)a=a.filter(g=>[...fields,...(g.groups||[])].some(k=>String(g[k]||"").toLowerCase().includes(q)));a.sort((x,y)=>{if(sort==="title-asc")return x.title.localeCompare(y.title,"ja");if(sort==="release-asc")return (x.releaseDate||"9999").localeCompare(y.releaseDate||"9999");if(sort==="release-desc")return (y.releaseDate||"").localeCompare(x.releaseDate||"");if(sort==="registered-asc")return x.createdAt-y.createdAt;return y.createdAt-x.createdAt;});return a;}
 function placeholder(title){return `<div class="placeholder"><span class="pmark">GAME SHELF</span><span class="ptitle">${esc(title||"NO IMAGE")}</span></div>`;}
-function imageEntries(g){
-  const entries=[];
-  if(g.cover) entries.push({id:"legacy-cover",blob:g.cover,name:"パッケージ画像",legacy:true});
-  (g.images||[]).forEach((img,i)=>{if(img&&img.blob)entries.push({id:img.id||`image-${i}`,blob:img.blob,name:img.name||`画像${i+1}`,legacy:false});});
-  return entries;
-}
-function primaryImage(g){
-  const entries=imageEntries(g);
-  return entries.find(x=>x.id===g.primaryImageId)||entries[0]||null;
-}
-function imageUrl(blob){return URL.createObjectURL(blob);}
-function renderEditorImages(g){
-  const root=$("existingImages");
-  if(!root)return;
-  const entries=g?imageEntries(g):[];
-  if(!entries.length){root.innerHTML='<p class="field-help">登録済み画像はありません。</p>';return;}
-  const main=primaryImage(g);
-  root.innerHTML=entries.map((entry,i)=>`<div class="gs-edit-image">
-    <img src="${imageUrl(entry.blob)}" alt="${esc(entry.name)}">
-    <div class="gs-edit-image-actions">
-      <span>${esc(entry.name)}${entry.id===main?.id?'（メイン）':''}</span>
-      ${entry.id!==main?.id?`<button type="button" class="ghost" data-image-main="${esc(entry.id)}">メインに設定</button>`:'<span class="gs-image-current">メイン画像</span>'}
-      <button type="button" class="danger ghost" data-image-delete="${esc(entry.id)}">削除</button>
-    </div></div>`).join("");
-}
-
 function updateFilterOptions(id,key,label){const sel=$(id),old=sel.value,values=[...new Set(games.map(g=>String(g[key]||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));sel.innerHTML=`<option value="">${label}</option>`+values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");sel.value=values.includes(old)?old:"";}
 function updateSuggestions(id,values){const list=$(id);if(!list)return;const unique=[...new Set(values.map(v=>String(v||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));list.innerHTML=unique.map(v=>`<option value="${esc(v)}"></option>`).join("");}
 function refreshFormSuggestions(){updateSuggestions("publisherSuggestions",games.map(g=>g.publisher));updateSuggestions("developerSuggestions",games.map(g=>g.developer));updateSuggestions("genreSuggestions",games.map(g=>g.genre));updateSuggestions("seriesSuggestions",games.map(g=>g.series));updateSuggestions("groupSuggestions",games.flatMap(g=>g.groups||[]));}
-function render(){updateFilterOptions("platformFilter","platform","すべての機種");updateFilterOptions("publisherFilter","publisher","すべてのメーカー");updateFilterOptions("developerFilter","developer","すべての開発会社");updateFilterOptions("genreFilter","genre","すべてのジャンル");const groupSel=$("groupFilter"),oldGroup=groupSel.value,groups=[...new Set(games.flatMap(g=>g.groups||[]).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));groupSel.innerHTML='<option value="">すべてのグループ</option>'+groups.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");groupSel.value=groups.includes(oldGroup)?oldGroup:"";const a=filtered(),root=$("collection");root.style.gridTemplateColumns=`repeat(${$("columnsSelect").value},minmax(0,1fr))`;root.innerHTML=a.map(g=>{const main=primaryImage(g);return `<article class="game-card" data-id="${g.id}"><div class="cover-wrap">${main?`<img src="${imageUrl(main.blob)}" alt="${esc(g.title)}の画像">`:placeholder(g.title)}</div><div class="game-title">${esc(g.title)}</div><div class="game-sub">${esc(g.platform)} ・ ${esc(formatYear(g.releaseDate))}</div></article>`;}).join("");$("countLabel").textContent=`${a.length}本 / ${games.length}本`;$("emptyState").hidden=games.length!==0;$("noResults").hidden=games.length===0||a.length!==0;root.hidden=games.length===0||a.length===0;root.querySelectorAll(".game-card").forEach(el=>el.addEventListener("click",()=>openDetail(el.dataset.id)));}
+function render(){updateFilterOptions("platformFilter","platform","すべての機種");updateFilterOptions("publisherFilter","publisher","すべてのメーカー");updateFilterOptions("developerFilter","developer","すべての開発会社");updateFilterOptions("genreFilter","genre","すべてのジャンル");const groupSel=$("groupFilter"),oldGroup=groupSel.value,groups=[...new Set(games.flatMap(g=>g.groups||[]).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));groupSel.innerHTML='<option value="">すべてのグループ</option>'+groups.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");groupSel.value=groups.includes(oldGroup)?oldGroup:"";const a=filtered(),root=$("collection");root.style.gridTemplateColumns=`repeat(${$("columnsSelect").value},minmax(0,1fr))`;root.innerHTML=a.map(g=>`<article class="game-card" data-id="${g.id}"><div class="cover-wrap">${g.cover?`<img src="${URL.createObjectURL(g.cover)}" alt="${esc(g.title)}のパッケージ画像">`:placeholder(g.title)}</div><div class="game-title">${esc(g.title)}</div><div class="game-sub">${esc(g.platform)} ・ ${esc(formatYear(g.releaseDate))}</div></article>`).join("");$("countLabel").textContent=`${a.length}本 / ${games.length}本`;$("emptyState").hidden=games.length!==0;$("noResults").hidden=games.length===0||a.length!==0;root.hidden=games.length===0||a.length===0;root.querySelectorAll(".game-card").forEach(el=>el.addEventListener("click",()=>openDetail(el.dataset.id)));}
 
 let detailGameId=null, listScrollY=0;
 function detailField(label,value){
@@ -50,13 +24,11 @@ function detailField(label,value){
 }
 function openDetail(id){
   const g=games.find(x=>x.id===id); if(!g)return;
-  if($("detailView").hidden)listScrollY=window.scrollY;
-  detailGameId=id;
+  detailGameId=id; listScrollY=window.scrollY;
   $("collection").hidden=true; $("emptyState").hidden=true; $("noResults").hidden=true;
   document.querySelector(".toolbar").hidden=true;
   $("detailView").hidden=false;
-  const entries=imageEntries(g),main=primaryImage(g);
-  const cover=main?`<img class="gs-detail-cover" src="${imageUrl(main.blob)}" alt="${esc(g.title)}の画像">`:`<div class="gs-detail-placeholder">${placeholder(g.title)}</div>`;
+  const cover=g.cover?`<img class="gs-detail-cover" src="${URL.createObjectURL(g.cover)}" alt="${esc(g.title)}のパッケージ画像">`:`<div class="gs-detail-placeholder">${placeholder(g.title)}</div>`;
   const badges=[g.status,g.rating].filter(Boolean).map(x=>`<span class="gs-detail-badge">${esc(x)}</span>`).join("");
   $("detailContent").innerHTML=`
     <div class="gs-detail-hero">
@@ -75,7 +47,6 @@ function openDetail(id){
         ${detailField("マルチプレイ",g.multiplayer)}
       </div>
     </div>
-    ${entries.length?`<section class="gs-detail-section"><h3>画像（${entries.length}枚）</h3><div class="gs-gallery">${entries.map((entry,i)=>`<button type="button" class="gs-gallery-item ${entry.id===main?.id?'is-main':''}" data-gallery-main="${esc(entry.id)}" aria-label="${esc(entry.name)}をメイン画像に設定"><img src="${imageUrl(entry.blob)}" alt="${esc(entry.name)}"><span>${entry.id===main?.id?'メイン':esc(entry.name)}</span></button>`).join("")}</div><p class="field-help">画像をタップするとメイン画像を切り替えられます。</p></section>`:""}
     ${g.description?`<section class="gs-detail-section"><h3>作品説明</h3><div class="gs-detail-notes">${esc(g.description)}</div></section>`:""}
     ${g.notes?`<section class="gs-detail-section"><h3>感想・メモ</h3><div class="gs-detail-notes">${esc(g.notes)}</div></section>`:""}
     ${(g.groups||[]).length?`<section class="gs-detail-section"><h3>グループ</h3><div class="gs-detail-badges">${g.groups.map(x=>`<span class="gs-detail-badge">${esc(x)}</span>`).join("")}</div></section>`:""}
@@ -96,39 +67,9 @@ function closeDetail(){
   window.scrollTo(0,listScrollY);
 }
 
-function openEditor(id){
-  const g=games.find(x=>x.id===id);
-  refreshFormSuggestions();$("gameForm").reset();$("gameId").value=g?.id||"";
-  $("dialogTitle").textContent=g?"ゲーム情報を編集":"ゲームを登録";
-  $("dialogEyebrow").textContent=g?"EDIT COLLECTION ITEM":"NEW COLLECTION ITEM";
-  $("deleteBtn").hidden=!g;
-  fields.forEach(k=>$(k).value=g?.[k]|| (k==="status"?"未プレイ":""));
-  $("groups").value=(g?.groups||[]).join(", ");
-  $("cover").value="";$("galleryFiles").value="";
-  renderEditorImages(g);
-  $("gameDialog").showModal();
-}
+function openEditor(id){const g=games.find(x=>x.id===id);refreshFormSuggestions();$("gameForm").reset();$("gameId").value=g?.id||"";$("dialogTitle").textContent=g?"ゲーム情報を編集":"ゲームを登録";$("dialogEyebrow").textContent=g?"EDIT COLLECTION ITEM":"NEW COLLECTION ITEM";$("deleteBtn").hidden=!g;fields.forEach(k=>$(k).value=g?.[k]|| (k==="status"?"未プレイ":""));$("groups").value=(g?.groups||[]).join(", ");$("cover").value="";$("gameDialog").showModal();}
 async function refresh(){games=await allGames();render();if(detailGameId && !$("detailView").hidden){const g=games.find(x=>x.id===detailGameId);if(g)openDetail(detailGameId);else closeDetail();}}
 $("detailBack").onclick=closeDetail;$("detailEdit").onclick=()=>{const id=detailGameId;closeDetail();openEditor(id);};
-$("existingImages").addEventListener("click",async e=>{
-  const mainBtn=e.target.closest("[data-image-main]"),deleteBtn=e.target.closest("[data-image-delete]");
-  const id=$("gameId").value,g=games.find(x=>x.id===id);if(!g)return;
-  if(mainBtn){g.primaryImageId=mainBtn.dataset.imageMain;g.updatedAt=Date.now();await saveGame(g);await refresh();renderEditorImages(g);notify("メイン画像を変更しました");}
-  if(deleteBtn){
-    const imageId=deleteBtn.dataset.imageDelete;
-    if(!confirm("この画像を削除しますか？"))return;
-    if(imageId==="legacy-cover")g.cover=null;
-    else g.images=(g.images||[]).filter(x=>x.id!==imageId);
-    if(g.primaryImageId===imageId)g.primaryImageId=null;
-    g.updatedAt=Date.now();await saveGame(g);await refresh();renderEditorImages(g);notify("画像を削除しました");
-  }
-});
-$("detailContent").addEventListener("click",async e=>{
-  const btn=e.target.closest("[data-gallery-main]");if(!btn)return;
-  const g=games.find(x=>x.id===detailGameId);if(!g)return;
-  g.primaryImageId=btn.dataset.galleryMain;g.updatedAt=Date.now();
-  await saveGame(g);await refresh();notify("メイン画像を変更しました");
-});
 $("addBtn").onclick=()=>openEditor();$("emptyAddBtn").onclick=()=>openEditor();$("closeDialog").onclick=$("cancelBtn").onclick=()=>$("gameDialog").close();
 async function handleSave(e){
   if(e){e.preventDefault();e.stopPropagation();}
@@ -142,14 +83,9 @@ async function handleSave(e){
     g.groups=$("groups").value.split(",").map(x=>x.trim()).filter(Boolean);
     const file=$("cover").files[0];
     if(file){
-      if(!file.type.startsWith("image/")){notify("パッケージ画像は画像ファイルを選択してください");return;}
+      if(!file.type.startsWith("image/")){notify("画像ファイルを選択してください");return;}
       g.cover=file;
-      if(!g.primaryImageId)g.primaryImageId="legacy-cover";
     }
-    const added=[...$("galleryFiles").files];
-    if(added.some(f=>!f.type.startsWith("image/"))){notify("追加画像は画像ファイルを選択してください");return;}
-    g.images=Array.isArray(g.images)?g.images:[];
-    added.forEach((f,i)=>g.images.push({id:crypto.randomUUID(),blob:f,name:f.name||`追加画像${g.images.length+i+1}`}));
     await saveGame(g);
     $("gameDialog").close();
     await refresh();
