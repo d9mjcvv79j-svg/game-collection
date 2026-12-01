@@ -2,6 +2,28 @@ const DB_NAME="game-shelf-beta", DB_VERSION=1, STORE="games";
 const $=id=>document.getElementById(id);
 let db, games=[], toastTimer;
 const fields=["title","platform","releaseDate","publisher","developer","genre","series","supportedLanguages","ageRating","playerCount","multiplayer","status","rating","description","notes"];
+const fieldLabels={title:"タイトル",platform:"プラットフォーム",releaseDate:"発売日",publisher:"メーカー",developer:"開発会社",genre:"ジャンル",series:"シリーズ",supportedLanguages:"対応言語",ageRating:"年齢レーティング",playerCount:"プレイ人数",multiplayer:"マルチプレイ",status:"プレイ状況",rating:"評価",description:"作品説明",notes:"感想・メモ"};
+function getProtectedFields(g){
+  if(Array.isArray(g?.manualFields))return g.manualFields;
+  return fields.filter(k=>String(g?.[k]??"").trim()!=="");
+}
+function renderProtectionInfo(g){
+  const root=$("fieldProtectionInfo");if(!root)return;
+  const protectedFields=getProtectedFields(g);
+  root.innerHTML=`<strong>手動編集情報の保護</strong><p class="field-help">手入力した項目は、将来のAPI情報更新で自動上書きされないよう保護されます。既存の登録情報も手入力データとして扱います。</p><div class="gs-protected-list">${protectedFields.length?protectedFields.map(k=>`<span>${esc(fieldLabels[k]||k)}</span>`).join(""):'<span>現在、保護対象の項目はありません</span>'}</div>`;
+}
+// API連携実装時に使用する共通マージ処理。手動編集済みの項目はAPI値で上書きしない。
+function mergeApiData(game,apiData,sourceInfo={}){
+  const protectedSet=new Set(getProtectedFields(game));
+  fields.forEach(k=>{
+    if(Object.prototype.hasOwnProperty.call(apiData||{},k)&&!protectedSet.has(k))game[k]=String(apiData[k]??"").trim();
+  });
+  if(sourceInfo.source)game.apiSource=sourceInfo.source;
+  if(sourceInfo.recordId)game.apiRecordId=String(sourceInfo.recordId);
+  game.lastApiUpdatedAt=Date.now();
+  game.updatedAt=Date.now();
+  return game;
+}
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 function tx(mode="readonly"){return db.transaction(STORE,mode).objectStore(STORE);}
 function allGames(){return new Promise((resolve,reject)=>{const r=tx().getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
@@ -79,6 +101,11 @@ function openDetail(id){
     ${g.description?`<section class="gs-detail-section"><h3>作品説明</h3><div class="gs-detail-notes">${esc(g.description)}</div></section>`:""}
     ${g.notes?`<section class="gs-detail-section"><h3>感想・メモ</h3><div class="gs-detail-notes">${esc(g.notes)}</div></section>`:""}
     ${(g.groups||[]).length?`<section class="gs-detail-section"><h3>グループ</h3><div class="gs-detail-badges">${g.groups.map(x=>`<span class="gs-detail-badge">${esc(x)}</span>`).join("")}</div></section>`:""}
+    <section class="gs-detail-section"><h3>情報管理</h3><div class="gs-detail-grid">
+      ${detailField("情報の登録元",g.apiSource?`API連携（${g.apiSource}）`:"手動登録")}
+      ${detailField("API最終更新",g.lastApiUpdatedAt?new Date(g.lastApiUpdatedAt).toLocaleString("ja-JP"):"未更新")}
+      ${detailField("手動保護項目",getProtectedFields(g).map(k=>fieldLabels[k]||k).join("、")||"なし")}
+    </div></section>
     <section class="gs-detail-section"><h3>登録情報</h3><div class="gs-detail-grid">
       ${detailField("登録日時",g.createdAt?new Date(g.createdAt).toLocaleString("ja-JP"):"")}
       ${detailField("最終更新",g.updatedAt?new Date(g.updatedAt).toLocaleString("ja-JP"):"")}
@@ -105,7 +132,7 @@ function openEditor(id){
   fields.forEach(k=>$(k).value=g?.[k]|| (k==="status"?"未プレイ":""));
   $("groups").value=(g?.groups||[]).join(", ");
   $("cover").value="";$("galleryFiles").value="";
-  renderEditorImages(g);
+  renderEditorImages(g);renderProtectionInfo(g);
   $("gameDialog").showModal();
 }
 async function refresh(){games=await allGames();render();if(detailGameId && !$("detailView").hidden){const g=games.find(x=>x.id===detailGameId);if(g)openDetail(detailGameId);else closeDetail();}}
@@ -138,7 +165,14 @@ async function handleSave(e){
   try{
     const id=$("gameId").value||crypto.randomUUID(),old=games.find(g=>g.id===id);
     const g={...(old||{}),id,createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};
-    fields.forEach(k=>g[k]=$(k).value.trim());
+    const manualFields=new Set(getProtectedFields(old));
+    fields.forEach(k=>{
+      const value=$(k).value.trim();
+      if(!old&&value!=="")manualFields.add(k);
+      else if(old&&value!==String(old[k]??""))manualFields.add(k);
+      g[k]=value;
+    });
+    g.manualFields=[...manualFields];
     g.groups=$("groups").value.split(",").map(x=>x.trim()).filter(Boolean);
     const file=$("cover").files[0];
     if(file){
