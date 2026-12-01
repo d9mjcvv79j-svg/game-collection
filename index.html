@@ -67,6 +67,11 @@
     .gs-stat-fill{height:100%;border-radius:99px;background:var(--accent,#8b9db7);min-width:0}
     .gs-stats-empty{opacity:.65;font-size:.9rem;margin:0}
     @media(max-width:560px){.gs-stats-grid{grid-template-columns:1fr}.gs-stats{padding-top:8px}}
+    .gs-card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-width:0}
+    .gs-card-tag{display:inline-block;max-width:100%;padding:3px 6px;border-radius:6px;background:rgba(128,128,128,.16);font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+    .gs-card-tag.is-rating{background:rgba(139,157,183,.22)}
+    #resetFiltersBtn{padding:6px 9px;font-size:12px;white-space:nowrap}
+    #resetFiltersBtn:disabled{opacity:.4;cursor:default}
 
   </style>
 
@@ -99,7 +104,7 @@
           <option value="registered-asc">登録日：古い順</option>
         </select>
       </div>
-      <div class="list-meta"><span id="countLabel">0本</span><div class="columns"><span>表示列</span><select id="columnsSelect"><option>3</option><option selected>4</option><option>5</option></select></div></div>
+      <div class="list-meta"><span id="countLabel">0本</span><button type="button" id="resetFiltersBtn" class="ghost" disabled>条件を解除</button><div class="columns"><span>表示列</span><select id="columnsSelect"><option>3</option><option selected>4</option><option>5</option></select></div></div>
     </section>
     <section id="collection" class="collection" aria-live="polite"></section>
     <section id="noResults" class="empty" hidden><div class="empty-icon">⌕</div><h2>該当するゲームがありません</h2><p>検索条件や絞り込み条件を変更してください。</p></section>
