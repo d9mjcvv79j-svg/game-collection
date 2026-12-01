@@ -50,24 +50,6 @@
     .topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
     .topbar-actions button{white-space:nowrap}
     @media(max-width:420px){.topbar-actions{gap:5px}.topbar-actions button{padding-left:9px;padding-right:9px;font-size:12px}}
-
-    .gs-stats{max-width:980px;margin:0 auto;padding:14px 0 32px}
-    .gs-stats-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
-    .gs-stats-head h1{font-size:1.45rem;margin:0}
-    .gs-stats-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
-    .gs-stat-card{padding:15px;border:1px solid rgba(128,128,128,.25);border-radius:12px;background:rgba(128,128,128,.055);min-width:0}
-    .gs-stat-card small{display:block;opacity:.7;font-size:.8rem}
-    .gs-stat-card strong{display:block;font-size:1.65rem;line-height:1.3;margin-top:5px;overflow-wrap:anywhere}
-    .gs-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .gs-stats-panel{padding:15px;border:1px solid rgba(128,128,128,.25);border-radius:12px;min-width:0}
-    .gs-stats-panel h2{font-size:1rem;margin:0 0 14px}
-    .gs-stat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:11px 0 5px;font-size:.88rem}
-    .gs-stat-row span:first-child{overflow-wrap:anywhere}
-    .gs-stat-track{height:7px;border-radius:99px;background:rgba(128,128,128,.18);overflow:hidden}
-    .gs-stat-fill{height:100%;border-radius:99px;background:var(--accent,#8b9db7);min-width:0}
-    .gs-stats-empty{opacity:.65;font-size:.9rem;margin:0}
-    @media(max-width:560px){.gs-stats-grid{grid-template-columns:1fr}.gs-stats{padding-top:8px}}
-
   </style>
 
   <title>Game Shelf</title>
@@ -75,7 +57,7 @@
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-mark">GS</span><div><strong>GAME SHELF</strong><small>COLLECTION MANAGER</small></div></div>
-    <div class="topbar-actions"><button type="button" id="statsBtn" class="ghost">統計</button><button type="button" id="backupBtn" class="ghost">バックアップ</button><button id="addBtn" class="primary">＋ 登録</button></div>
+    <div class="topbar-actions"><button type="button" id="backupBtn" class="ghost">バックアップ</button><button id="addBtn" class="primary">＋ 登録</button></div>
   </header>
   <main>
     <section class="toolbar">
@@ -111,10 +93,6 @@
       <div id="detailContent"></div>
     </section>
     <section id="emptyState" class="empty" hidden><div class="empty-icon">▤</div><h2>コレクションはまだ空です</h2><p>「登録」からゲームを追加してください。</p><button class="primary" id="emptyAddBtn">最初のゲームを登録</button></section>
-    <section id="statsView" class="gs-stats" hidden aria-live="polite">
-      <div class="gs-stats-head"><h1>コレクション統計</h1><button type="button" id="statsBack" class="ghost">← 一覧に戻る</button></div>
-      <div id="statsContent"></div>
-    </section>
   </main>
 
   <dialog id="gameDialog">

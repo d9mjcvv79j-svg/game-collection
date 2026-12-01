@@ -123,71 +123,6 @@ function closeDetail(){
   window.scrollTo(0,listScrollY);
 }
 
-function countValues(values){
-  const counts=new Map();
-  values.forEach(value=>{const key=String(value||"").trim()||"未設定";counts.set(key,(counts.get(key)||0)+1);});
-  return [...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ja"));
-}
-function statsBarPanel(title,entries,total){
-  const rows=entries.length?entries.map(([label,count])=>{
-    const percent=total?Math.round(count/total*100):0;
-    return `<div class="gs-stat-row"><span>${esc(label)}</span><strong>${count}本（${percent}%）</strong></div><div class="gs-stat-track"><div class="gs-stat-fill" style="width:${percent}%"></div></div>`;
-  }).join(""):'<p class="gs-stats-empty">データがありません</p>';
-  return `<section class="gs-stats-panel"><h2>${esc(title)}</h2>${rows}</section>`;
-}
-function renderStats(){
-  const total=games.length;
-  const completed=games.filter(g=>g.status==="クリア済み").length;
-  const rated=games.filter(g=>String(g.rating||"").trim()).length;
-  const withImages=games.filter(g=>imageEntries(g).length>0).length;
-  const platformOrder=["PS5","PS4","Nintendo Switch 2","Nintendo Switch","Xbox Series X/S","Xbox One","その他"];
-  const platforms=countValues(games.map(g=>g.platform));
-  platforms.sort((a,b)=>{
-    const ai=platformOrder.indexOf(a[0]),bi=platformOrder.indexOf(b[0]);
-    return (ai<0?999:ai)-(bi<0?999:bi)||b[1]-a[1];
-  });
-  const statusOrder=["未プレイ","プレイ中","クリア済み","中断","積みゲー","未クリアで終了","未設定"];
-  const statuses=countValues(games.map(g=>g.status));
-  statuses.sort((a,b)=>statusOrder.indexOf(a[0])-statusOrder.indexOf(b[0]));
-  const ratingOrder=["神ゲー","良ゲー","凡ゲー","クソゲー","未設定"];
-  const ratings=countValues(games.map(g=>g.rating));
-  ratings.sort((a,b)=>ratingOrder.indexOf(a[0])-ratingOrder.indexOf(b[0]));
-  const genres=countValues(games.map(g=>g.genre)).slice(0,8);
-  const publishers=countValues(games.map(g=>g.publisher)).filter(x=>x[0]!=="未設定").slice(0,8);
-  const completion=total?Math.round(completed/total*100):0;
-  $("statsContent").innerHTML=`
-    <div class="gs-stats-summary">
-      <div class="gs-stat-card"><small>所有タイトル数</small><strong>${total}本</strong></div>
-      <div class="gs-stat-card"><small>クリア済み</small><strong>${completed}本 <span style="font-size:.9rem;font-weight:500;opacity:.7">（${completion}%）</span></strong></div>
-      <div class="gs-stat-card"><small>評価登録済み</small><strong>${rated}本</strong></div>
-      <div class="gs-stat-card"><small>画像登録済み</small><strong>${withImages}本</strong></div>
-    </div>
-    <div class="gs-stats-grid">
-      ${statsBarPanel("プラットフォーム別",platforms,total)}
-      ${statsBarPanel("プレイ状況別",statuses,total)}
-      ${statsBarPanel("評価別",ratings,total)}
-      ${statsBarPanel("ジャンル別（上位8件）",genres,total)}
-      ${statsBarPanel("メーカー別（上位8件）",publishers,total)}
-    </div>`;
-}
-function openStats(){
-  if(!$("statsView").hidden)return;
-  if(!$("detailView").hidden)closeDetail();
-  $("statsView").hidden=false;
-  $("collection").hidden=true;$("emptyState").hidden=true;$("noResults").hidden=true;
-  document.querySelector(".toolbar").hidden=true;
-  renderStats();window.scrollTo(0,0);
-}
-function closeStats(){
-  $("statsView").hidden=true;
-  document.querySelector(".toolbar").hidden=false;
-  const hasResults=filtered().length>0;
-  $("collection").hidden=games.length===0||!hasResults;
-  $("noResults").hidden=games.length===0||hasResults;
-  $("emptyState").hidden=games.length!==0;
-  window.scrollTo(0,0);
-}
-
 function openEditor(id){
   const g=games.find(x=>x.id===id);
   refreshFormSuggestions();$("gameForm").reset();$("gameId").value=g?.id||"";
@@ -338,6 +273,4 @@ async function exportBackup(){
 }
 
 $("backupBtn").addEventListener("click",exportBackup);
-$("statsBtn").addEventListener("click",openStats);
-$("statsBack").addEventListener("click",closeStats);
 (async()=>{try{db=await openDB();$("sortSelect").value=localStorage.getItem("gs-sort")||"registered-desc";$("columnsSelect").value=localStorage.getItem("gs-cols")||"4";await refresh();if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});}catch(e){console.error(e);notify("データベースを初期化できませんでした");}})();
