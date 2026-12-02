@@ -8,35 +8,142 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./styles.css">
+
+  <style>
+    .gs-detail{max-width:980px;margin:0 auto;padding:12px 0 28px}
+    .gs-detail-toolbar{display:flex;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .gs-detail-hero{display:grid;grid-template-columns:minmax(130px,260px) 1fr;gap:22px;align-items:start}
+    .gs-detail-cover{width:100%;aspect-ratio:3/4;object-fit:contain;background:#202328;border-radius:12px}
+    .gs-detail-placeholder{min-height:210px;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;background:#202328;border-radius:12px;padding:16px;text-align:center;overflow-wrap:anywhere}
+    .gs-detail-placeholder span{font-size:1.15rem;font-weight:700}
+    .gs-detail-title{font-size:clamp(1.35rem,4vw,2rem);line-height:1.35;margin:0 0 8px}
+    .gs-detail-sub{opacity:.72;margin:0 0 16px}
+    .gs-detail-badges{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+    .gs-detail-badge{display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(128,128,128,.18);font-size:.86rem}
+    .gs-detail-section{margin-top:24px;padding-top:16px;border-top:1px solid rgba(128,128,128,.25)}
+    .gs-detail-section h3{margin:0 0 12px;font-size:1.05rem}
+    .gs-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+    .gs-detail-field{min-width:0}
+    .gs-detail-label{display:block;font-size:.78rem;opacity:.65;margin-bottom:4px}
+    .gs-detail-value{white-space:pre-wrap;overflow-wrap:anywhere}
+    .gs-detail-notes{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+    .game-card{cursor:pointer}
+    .filters{display:flex;flex-wrap:wrap;gap:8px}
+    .filters select{max-width:100%}
+    .field-help{display:block;color:var(--muted,#777);font-size:12px;font-weight:400;margin-top:5px;line-height:1.5}
+    .gs-edit-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+    .gs-edit-image{min-width:0;border:1px solid rgba(128,128,128,.28);border-radius:10px;padding:7px}
+    .gs-edit-image img{width:100%;height:110px;object-fit:contain;background:#202328;border-radius:6px}
+    .gs-edit-image-actions{display:flex;flex-direction:column;gap:5px;margin-top:6px;font-size:12px;overflow-wrap:anywhere}
+    .gs-edit-image-actions button{font-size:12px;padding:5px}
+    .gs-image-current{font-weight:700}
+    .gs-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px}
+    .gs-gallery-item{border:1px solid rgba(128,128,128,.25);border-radius:9px;background:transparent;padding:5px;color:inherit;text-align:center;min-width:0}
+    .gs-gallery-item.is-main{outline:2px solid currentColor}
+    .gs-gallery-item img{display:block;width:100%;height:110px;object-fit:contain;background:#202328;border-radius:5px}
+    .gs-gallery-item span{display:block;font-size:11px;margin-top:5px;overflow-wrap:anywhere}
+    .gs-protection-panel{grid-column:1/-1;padding:12px;border:1px solid rgba(128,128,128,.28);border-radius:10px;background:rgba(128,128,128,.06)}
+    .gs-protected-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .gs-protected-list span{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(128,128,128,.16)}
+    @media(max-width:560px){.gs-detail-hero{grid-template-columns: minmax(105px,36%) 1fr;gap:14px}.gs-detail-grid{grid-template-columns:1fr}.gs-detail{padding-top:8px}}
+
+    .topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .topbar-actions button{white-space:nowrap}
+    @media(max-width:420px){.topbar-actions{gap:5px}.topbar-actions button{padding-left:9px;padding-right:9px;font-size:12px}}
+
+    .gs-stats{max-width:980px;margin:0 auto;padding:14px 0 32px}
+    .gs-stats-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    .gs-stats-head h1{font-size:1.45rem;margin:0}
+    .gs-stats-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+    .gs-stat-card{padding:15px;border:1px solid rgba(128,128,128,.25);border-radius:12px;background:rgba(128,128,128,.055);min-width:0}
+    .gs-stat-card small{display:block;opacity:.7;font-size:.8rem}
+    .gs-stat-card strong{display:block;font-size:1.65rem;line-height:1.3;margin-top:5px;overflow-wrap:anywhere}
+    .gs-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .gs-stats-panel{padding:15px;border:1px solid rgba(128,128,128,.25);border-radius:12px;min-width:0}
+    .gs-stats-panel h2{font-size:1rem;margin:0 0 14px}
+    .gs-stat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:11px 0 5px;font-size:.88rem}
+    .gs-stat-row span:first-child{overflow-wrap:anywhere}
+    .gs-stat-track{height:7px;border-radius:99px;background:rgba(128,128,128,.18);overflow:hidden}
+    .gs-stat-fill{height:100%;border-radius:99px;background:var(--accent,#8b9db7);min-width:0}
+    .gs-stats-empty{opacity:.65;font-size:.9rem;margin:0}
+    @media(max-width:560px){.gs-stats-grid{grid-template-columns:1fr}.gs-stats{padding-top:8px}}
+
+    /* Compact filter drawer */
+    .filter-drawer{margin:8px 0 10px;border:1px solid rgba(128,128,128,.25);border-radius:10px;background:rgba(128,128,128,.045)}
+    .filter-drawer>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;cursor:pointer;list-style:none;font-weight:600}
+    .filter-drawer>summary::-webkit-details-marker{display:none}
+    .filter-drawer>summary:after{content:"＋";opacity:.7;margin-left:auto}
+    .filter-drawer[open]>summary:after{content:"－"}
+    .filter-count{font-size:12px;font-weight:500;opacity:.7}
+    .filter-drawer-content{padding:0 10px 10px}
+    .filter-drawer .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .filter-drawer .filters select{width:100%;min-width:0}
+    .filter-drawer .columns{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .filter-drawer-actions{display:flex;justify-content:flex-end;margin-top:10px}
+    @media(max-width:420px){.filter-drawer .filters{grid-template-columns:1fr}}
+    /* Keep editor dimensions stable and scroll fields inside it. */
+    #gameDialog{box-sizing:border-box;width:min(94vw,720px);max-width:none;height:min(82vh,760px);max-height:min(82vh,760px);padding:0;overflow:hidden;resize:none;overscroll-behavior:contain}
+    #gameDialog[open]{display:flex;flex-direction:column}
+    #gameDialog form{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+    #gameDialog .dialog-head,#gameDialog .dialog-actions{flex-shrink:0}
+    #gameDialog .form-grid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    #gameDialog input,#gameDialog select,#gameDialog textarea{font-size:16px!important;max-width:100%;touch-action:manipulation}
+    #gameDialog textarea{resize:vertical}
+    @media(max-height:650px){#gameDialog{height:calc(100vh - 20px);max-height:calc(100vh - 20px)}}
+  </style>
+
   <title>Game Shelf</title>
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-mark">GS</span><div><strong>GAME SHELF</strong><small>COLLECTION MANAGER</small></div></div>
-    <button id="addBtn" class="primary">＋ 登録</button>
+    <div class="topbar-actions"><button type="button" id="statsBtn" class="ghost">統計</button><button type="button" id="backupBtn" class="ghost">バックアップ</button><button id="addBtn" class="primary">＋ 登録</button></div>
   </header>
   <main>
     <section class="toolbar">
       <input id="searchInput" class="search" type="search" placeholder="タイトル・メーカー・感想などを検索">
-      <div class="filters">
-        <select id="platformFilter"><option value="">すべての機種</option></select>
-        <select id="statusFilter">
-          <option value="">すべてのプレイ状況</option>
-          <option>未プレイ</option><option>プレイ中</option><option>クリア済み</option>
-          <option>中断</option><option>積みゲー</option><option>未クリアで終了</option>
-        </select>
-        <select id="sortSelect">
-          <option value="registered-desc">登録日：新しい順</option>
-          <option value="title-asc">タイトル：昇順</option>
-          <option value="release-asc">発売日：古い順</option>
-          <option value="release-desc">発売日：新しい順</option>
-          <option value="registered-asc">登録日：古い順</option>
-        </select>
-      </div>
-      <div class="list-meta"><span id="countLabel">0本</span><div class="columns"><span>表示列</span><select id="columnsSelect"><option>3</option><option selected>4</option><option>5</option></select></div></div>
+      <details id="filterDrawer" class="filter-drawer">
+        <summary><span>絞り込み・並び替え</span><span id="activeFilterCount" class="filter-count">未設定</span></summary>
+        <div class="filter-drawer-content">
+          <div class="filters">
+            <select id="platformFilter"><option value="">すべての機種</option></select>
+            <select id="statusFilter">
+              <option value="">すべてのプレイ状況</option>
+              <option>未プレイ</option><option>プレイ中</option><option>クリア済み</option>
+              <option>中断</option><option>積みゲー</option><option>未クリアで終了</option>
+            </select>
+            <select id="publisherFilter"><option value="">すべてのメーカー</option></select>
+            <select id="developerFilter"><option value="">すべての開発会社</option></select>
+            <select id="genreFilter"><option value="">すべてのジャンル</option></select>
+            <select id="groupFilter"><option value="">すべてのグループ</option></select>
+            <select id="sortSelect">
+              <option value="registered-desc">登録日：新しい順</option>
+              <option value="title-asc">タイトル：昇順</option>
+              <option value="release-asc">発売日：古い順</option>
+              <option value="release-desc">発売日：新しい順</option>
+              <option value="registered-asc">登録日：古い順</option>
+            </select>
+            <label class="columns"><span>表示列</span><select id="columnsSelect"><option>3</option><option selected>4</option><option>5</option></select></label>
+          </div>
+          <div class="filter-drawer-actions"><button type="button" id="clearFiltersBtn" class="ghost">条件を解除</button></div>
+        </div>
+      </details>
+      <div class="list-meta"><span id="countLabel">0本</span></div>
     </section>
     <section id="collection" class="collection" aria-live="polite"></section>
+    <section id="noResults" class="empty" hidden><div class="empty-icon">⌕</div><h2>該当するゲームがありません</h2><p>検索条件や絞り込み条件を変更してください。</p></section>
+    <section id="detailView" class="gs-detail" hidden aria-live="polite">
+      <div class="gs-detail-toolbar">
+        <button type="button" id="detailBack" class="ghost">← 一覧に戻る</button>
+        <button type="button" id="detailEdit" class="primary">編集</button>
+      </div>
+      <div id="detailContent"></div>
+    </section>
     <section id="emptyState" class="empty" hidden><div class="empty-icon">▤</div><h2>コレクションはまだ空です</h2><p>「登録」からゲームを追加してください。</p><button class="primary" id="emptyAddBtn">最初のゲームを登録</button></section>
+    <section id="statsView" class="gs-stats" hidden aria-live="polite">
+      <div class="gs-stats-head"><h1>コレクション統計</h1><button type="button" id="statsBack" class="ghost">← 一覧に戻る</button></div>
+      <div id="statsContent"></div>
+    </section>
   </main>
 
   <dialog id="gameDialog">
@@ -53,20 +160,29 @@
           </select>
         </label>
         <label>発売日 <input id="releaseDate" type="date"></label>
-        <label>メーカー <input id="publisher" placeholder="メーカー名"></label>
-        <label>開発会社 <input id="developer" placeholder="開発会社名"></label>
-        <label>ジャンル <input id="genre" placeholder="例：アクション"></label>
-        <label>シリーズ <input id="series" placeholder="シリーズ名"></label>
+        <label>メーカー <input id="publisher" list="publisherSuggestions" placeholder="メーカー名"></label>
+        <label>開発会社 <input id="developer" list="developerSuggestions" placeholder="開発会社名"></label>
+        <label>ジャンル <input id="genre" list="genreSuggestions" placeholder="例：アクション"></label>
+        <label>シリーズ <input id="series" list="seriesSuggestions" placeholder="シリーズ名"></label>
+        <label>対応言語 <input id="supportedLanguages" placeholder="例：日本語、英語"></label>
+        <label>年齢レーティング <input id="ageRating" placeholder="例：CERO D / ESRB T"></label>
+        <label>プレイ人数 <input id="playerCount" placeholder="例：1人、1〜4人"></label>
+        <datalist id="publisherSuggestions"></datalist>
+        <datalist id="developerSuggestions"></datalist>
+        <datalist id="genreSuggestions"></datalist>
+        <datalist id="seriesSuggestions"></datalist>
         <label>プレイ状況
           <select id="status"><option>未プレイ</option><option>プレイ中</option><option>クリア済み</option><option>中断</option><option>積みゲー</option><option>未クリアで終了</option></select>
         </label>
-        <label>評価
-          <select id="rating"><option value="">未評価</option><option>クソゲー</option><option>凡ゲー</option><option>良ゲー</option><option>神ゲー</option></select>
-        </label>
+        <div id="fieldProtectionInfo" class="wide gs-protection-panel"></div>
         <label class="wide">パッケージ画像 <input id="cover" type="file" accept="image/*"></label>
         <label class="wide">作品説明 <textarea id="description" rows="3"></textarea></label>
         <label class="wide">感想・メモ <textarea id="notes" rows="4" placeholder="自由に記録できます"></textarea></label>
-        <label class="wide">グループ（カンマ区切り） <input id="groups" placeholder="お気に入り, ホラー"></label>
+        <label class="wide">グループ（カンマ区切り）
+          <input id="groups" list="groupSuggestions" placeholder="お気に入り, ホラー">
+          <datalist id="groupSuggestions"></datalist>
+          <small class="field-help">既存のグループ名を候補から選べます。複数登録する場合は「,」で区切ってください。</small>
+        </label>
       </div>
       <div class="dialog-actions"><button type="button" class="danger ghost" id="deleteBtn" hidden>削除</button><span></span><button type="button" class="ghost" id="cancelBtn">キャンセル</button><button class="primary" id="saveBtn" type="submit">保存</button></div>
     </form>
