@@ -199,16 +199,16 @@
 /* iOS Home Screen PWA: keep interactive header controls below the status bar. */
 @media (display-mode: standalone) {
   .topbar{
-    height:calc(76px + env(safe-area-inset-top));
-    padding-top:env(safe-area-inset-top);
+    height:calc(82px + env(safe-area-inset-top));
+    padding-top:calc(env(safe-area-inset-top) + 6px);
     box-sizing:border-box;
     top:0;
   }
 }
 @media (display-mode: standalone) and (max-width:390px) {
   .topbar{
-    height:calc(70px + env(safe-area-inset-top));
-    padding-top:env(safe-area-inset-top);
+    height:calc(76px + env(safe-area-inset-top));
+    padding-top:calc(env(safe-area-inset-top) + 6px);
   }
 }
 
