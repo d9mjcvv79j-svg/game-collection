@@ -195,6 +195,23 @@
 
     .data-menu>summary.data-action{display:flex;align-items:center;justify-content:center}
     .data-action-icon{display:block;width:21px;height:21px;flex:none}
+
+/* iOS Home Screen PWA: keep interactive header controls below the status bar. */
+@media (display-mode: standalone) {
+  .topbar{
+    height:calc(76px + env(safe-area-inset-top));
+    padding-top:env(safe-area-inset-top);
+    box-sizing:border-box;
+    top:0;
+  }
+}
+@media (display-mode: standalone) and (max-width:390px) {
+  .topbar{
+    height:calc(70px + env(safe-area-inset-top));
+    padding-top:env(safe-area-inset-top);
+  }
+}
+
   </style>
 
   <title>Game Shelf</title>
