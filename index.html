@@ -10,10 +10,10 @@
   <link rel="stylesheet" href="./styles.css">
 
   <style>
-    .gs-detail{box-sizing:border-box;width:100%;max-width:980px;min-width:0;margin:0 auto;padding:12px 0 28px;overflow-x:clip}
-    .gs-detail-toolbar{display:flex;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .gs-detail{box-sizing:border-box;width:100%;max-width:980px;min-width:0;margin:0 auto;padding:12px 16px 28px;overflow-x:clip}
+    .gs-detail-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 4px 18px 0;padding-right:10px;min-width:0}
     .gs-detail-hero{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;align-items:start;min-width:0}
-    .gs-detail-cover{display:block;width:100%;height:auto;max-width:100%;max-height:65vh;aspect-ratio:auto;object-fit:contain;object-position:center;background:#202328;border-radius:12px}
+    .gs-detail-cover{display:block;width:100%;height:auto!important;max-width:100%;max-height:65vh;aspect-ratio:auto;object-fit:contain;object-position:center;background:#202328;border-radius:12px}
     .gs-detail-placeholder{min-height:210px;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;background:#202328;border-radius:12px;padding:16px;text-align:center;overflow-wrap:anywhere}
     .gs-detail-placeholder span{font-size:1.15rem;font-weight:700}
     .gs-detail-title{font-size:clamp(1.35rem,4vw,2rem);line-height:1.35;margin:0 0 8px}
@@ -25,6 +25,7 @@
     .gs-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
     .gs-detail-field{min-width:0;overflow-wrap:anywhere}
     #detailContent{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+    .gs-detail-hero>div:first-child{min-width:0;max-width:100%}
     #detailContent,#detailContent *{box-sizing:border-box;min-width:0}
     html,body{max-width:100%;overflow-x:hidden}
     body{overscroll-behavior-x:none}
@@ -51,7 +52,7 @@
     .gs-protection-panel{grid-column:1/-1;padding:12px;border:1px solid rgba(128,128,128,.28);border-radius:10px;background:rgba(128,128,128,.06)}
     .gs-protected-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     .gs-protected-list span{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(128,128,128,.16)}
-    @media(max-width:560px){.gs-detail-hero{grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:14px}.gs-detail-grid{grid-template-columns:1fr}.gs-detail{padding:8px 0 28px}.gs-detail-toolbar{min-width:0}.gs-detail-toolbar button{min-width:0;max-width:48%;white-space:normal}}
+    @media(max-width:560px){.gs-detail-hero{grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:14px}.gs-detail-grid{grid-template-columns:1fr}.gs-detail{padding:8px 16px 28px}.gs-detail-toolbar{min-width:0;margin-right:0;padding-right:12px}.gs-detail-toolbar button{min-width:0;max-width:48%;white-space:normal}}
 
     .topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
     .topbar-actions button{white-space:nowrap}
@@ -88,11 +89,14 @@
     .filter-drawer-actions{display:flex;justify-content:flex-end;margin-top:10px}
     @media(max-width:420px){.filter-drawer .filters{grid-template-columns:1fr}}
     /* Keep editor dimensions stable and scroll fields inside it. */
-    #gameDialog{box-sizing:border-box;width:min(94vw,720px);max-width:none;height:min(82vh,760px);max-height:min(82vh,760px);padding:0;overflow:hidden;resize:none;overscroll-behavior:contain}
+    #gameDialog{box-sizing:border-box;width:min(94vw,720px);max-width:calc(100vw - 24px);margin:auto;height:min(82vh,760px);max-height:min(82vh,760px);padding:0;overflow:hidden;resize:none;overscroll-behavior:contain}
     #gameDialog[open]{display:flex;flex-direction:column}
-    #gameDialog form{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+    #gameDialog form{display:flex;flex-direction:column;flex:1;min-width:0;width:100%;min-height:0;overflow:hidden}
     #gameDialog .dialog-head,#gameDialog .dialog-actions{flex-shrink:0}
-    #gameDialog .form-grid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    #gameDialog .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;min-width:0;flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    #gameDialog .form-grid>label{min-width:0;width:100%;max-width:100%}
+    #gameDialog .form-grid .wide{grid-column:1/-1}
+    #gameDialog .form-grid input,#gameDialog .form-grid select,#gameDialog .form-grid textarea{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
     #gameDialog input,#gameDialog select,#gameDialog textarea{font-size:16px!important;max-width:100%;touch-action:manipulation}
     #gameDialog textarea{resize:vertical}
     @media(max-height:650px){#gameDialog{height:calc(100vh - 20px);max-height:calc(100vh - 20px)}}
