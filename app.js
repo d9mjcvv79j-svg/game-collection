@@ -64,6 +64,48 @@ function fileToDataUrl(file){
     reader.readAsDataURL(file);
   });
 }
+// iPhoneで選択した大きな画像を縮小・圧縮してから保存する。
+// 変換後の方が大きい場合やブラウザが画像を変換できない場合は元画像を保持する。
+async function fileToOptimizedDataUrl(file){
+  const maxEdge=1600, quality=0.86;
+  let image=null, bitmap=null, objectUrl=null;
+  try{
+    if(typeof createImageBitmap==="function"){
+      bitmap=await createImageBitmap(file);
+      image=bitmap;
+    }else{
+      image=await new Promise((resolve,reject)=>{
+        const img=new Image();
+        objectUrl=URL.createObjectURL(file);
+        img.onload=()=>resolve(img);
+        img.onerror=()=>reject(new Error("画像を開けませんでした"));
+        img.src=objectUrl;
+      });
+    }
+    const width=image.width||image.naturalWidth;
+    const height=image.height||image.naturalHeight;
+    if(!width||!height)throw new Error("画像サイズを取得できませんでした");
+    const scale=Math.min(1,maxEdge/Math.max(width,height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(width*scale));
+    canvas.height=Math.max(1,Math.round(height*scale));
+    const context=canvas.getContext("2d");
+    if(!context)throw new Error("画像処理を開始できませんでした");
+    // JPEG化で透過部分が黒くならないよう、白背景を敷く。
+    context.fillStyle="#ffffff";
+    context.fillRect(0,0,canvas.width,canvas.height);
+    context.drawImage(image,0,0,canvas.width,canvas.height);
+    const optimized=canvas.toDataURL("image/jpeg",quality);
+    const optimizedBytes=Math.max(0,Math.round((optimized.length-optimized.indexOf(",")-1)*3/4));
+    return optimizedBytes<file.size?optimized:await fileToDataUrl(file);
+  }catch(error){
+    console.warn("Image optimization skipped; keeping original image:",error);
+    return await fileToDataUrl(file);
+  }finally{
+    if(bitmap&&typeof bitmap.close==="function")bitmap.close();
+    if(objectUrl)URL.revokeObjectURL(objectUrl);
+  }
+}
 
 function updateFilterOptions(id,key,label){const sel=$(id),old=sel.value,values=[...new Set(games.map(g=>String(g[key]||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));sel.innerHTML=`<option value="">${label}</option>`+values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");sel.value=values.includes(old)?old:"";}
 function updateSuggestions(id,values){const list=$(id);if(!list)return;const unique=[...new Set(values.map(v=>String(v||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));list.innerHTML=unique.map(v=>`<option value="${esc(v)}"></option>`).join("");}
@@ -262,7 +304,7 @@ async function handleSave(e){
       if(file.type && !file.type.startsWith("image/")){notify("パッケージ画像は画像ファイルを選択してください");return;}
       // SafariのIndexedDBにFile/Blobを直接渡す経路を避け、Data URL文字列として保存する。
       // 既存のBlob形式の画像もimageUrl()で引き続き表示できる。
-      g.cover=await fileToDataUrl(file);
+      g.cover=await fileToOptimizedDataUrl(file);
       g.primaryImageId="legacy-cover";
     }
     await saveGame(g);
