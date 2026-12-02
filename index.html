@@ -120,6 +120,20 @@
     .data-menu-popover button{text-align:left;white-space:normal}
 
 
+
+/* Normalize all single-line editor controls to one shared outer height on iOS Safari. */
+#gameDialog .form-grid input:not([type="file"]):not([type="checkbox"]),
+#gameDialog .form-grid select{
+  display:block;box-sizing:border-box;width:100%;height:48px!important;min-height:48px!important;
+  max-height:48px;line-height:normal;padding:10px 12px;vertical-align:middle;
+}
+#gameDialog .form-grid input[type="date"]{
+  -webkit-appearance:none;appearance:none;text-align:left;text-align-last:left;direction:ltr;
+}
+#gameDialog .form-grid input[type="date"]::-webkit-date-and-time-value{
+  display:block;min-height:0;line-height:20px;text-align:left;
+}
+
   </style>
 
   <title>Game Shelf</title>
@@ -145,6 +159,7 @@
             <select id="publisherFilter"><option value="">すべてのパブリッシャー</option></select>
             <select id="developerFilter"><option value="">すべてのディベロッパー</option></select>
             <select id="genreFilter"><option value="">すべてのジャンル</option></select>
+            <select id="seriesFilter"><option value="">すべてのシリーズ</option></select>
             <select id="groupFilter"><option value="">すべてのグループ</option></select>
             <select id="sortSelect">
               <option value="registered-desc">登録日：新しい順</option>

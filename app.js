@@ -44,7 +44,7 @@ function deleteGame(id){return new Promise((resolve,reject)=>{const r=tx("readwr
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function notify(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2300);}
 function formatYear(d){return d?String(d).slice(0,4):"発売年不明";}
-function filtered(){const q=$("searchInput").value.trim().toLowerCase(),p=$("platformFilter").value,s=$("statusFilter").value,pub=$("publisherFilter").value,dev=$("developerFilter").value,genre=$("genreFilter").value,group=$("groupFilter").value,sort=$("sortSelect").value;let a=games.filter(g=>(!p||g.platform===p)&&(!s||g.status===s)&&(!pub||g.publisher===pub)&&(!dev||g.developer===dev)&&(!genre||g.genre===genre)&&(!group||(g.groups||[]).includes(group)));if(q)a=a.filter(g=>[...fields,...(g.groups||[])].some(k=>String(g[k]||"").toLowerCase().includes(q)));a.sort((x,y)=>{if(sort==="title-asc")return x.title.localeCompare(y.title,"ja");if(sort==="release-asc")return (x.releaseDate||"9999").localeCompare(y.releaseDate||"9999");if(sort==="release-desc")return (y.releaseDate||"").localeCompare(x.releaseDate||"");if(sort==="registered-asc")return x.createdAt-y.createdAt;return y.createdAt-x.createdAt;});return a;}
+function filtered(){const q=$("searchInput").value.trim().toLowerCase(),p=$("platformFilter").value,s=$("statusFilter").value,pub=$("publisherFilter").value,dev=$("developerFilter").value,genre=$("genreFilter").value,series=$("seriesFilter").value,group=$("groupFilter").value,sort=$("sortSelect").value;let a=games.filter(g=>(!p||g.platform===p)&&(!s||g.status===s)&&(!pub||g.publisher===pub)&&(!dev||g.developer===dev)&&(!genre||g.genre===genre)&&(!series||String(g.series||"").trim()===series)&&(!group||(g.groups||[]).includes(group)));if(q)a=a.filter(g=>[...fields,...(g.groups||[])].some(k=>String(g[k]||"").toLowerCase().includes(q)));a.sort((x,y)=>{if(sort==="title-asc")return x.title.localeCompare(y.title,"ja");if(sort==="release-asc")return (x.releaseDate||"9999").localeCompare(y.releaseDate||"9999");if(sort==="release-desc")return (y.releaseDate||"").localeCompare(x.releaseDate||"");if(sort==="registered-asc")return x.createdAt-y.createdAt;return y.createdAt-x.createdAt;});return a;}
 function placeholder(title){return `<div class="placeholder"><span class="pmark">GAME SHELF</span><span class="ptitle">${esc(title||"NO IMAGE")}</span></div>`;}
 function imageEntries(g){
   // 画面で扱う画像はパッケージ画像1枚のみ。
@@ -69,7 +69,7 @@ function updateFilterOptions(id,key,label){const sel=$(id),old=sel.value,values=
 function updateSuggestions(id,values){const list=$(id);if(!list)return;const unique=[...new Set(values.map(v=>String(v||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));list.innerHTML=unique.map(v=>`<option value="${esc(v)}"></option>`).join("");}
 function refreshFormSuggestions(){updateSuggestions("publisherSuggestions",games.map(g=>g.publisher));updateSuggestions("developerSuggestions",games.map(g=>g.developer));updateSuggestions("genreSuggestions",games.map(g=>g.genre));updateSuggestions("seriesSuggestions",games.map(g=>g.series));updateSuggestions("groupSuggestions",games.flatMap(g=>g.groups||[]));}
 function updateFilterSummary(){
-  const ids=["platformFilter","statusFilter","publisherFilter","developerFilter","genreFilter","groupFilter"];
+  const ids=["platformFilter","statusFilter","publisherFilter","developerFilter","genreFilter","seriesFilter","groupFilter"];
   const active=ids.filter(id=>$(id).value).length;
   const label=$("activeFilterCount");
   if(label)label.textContent=active?`${active}件適用中`:"未設定";
@@ -79,6 +79,7 @@ function render(){
   updateFilterOptions("publisherFilter","publisher","すべてのパブリッシャー");
   updateFilterOptions("developerFilter","developer","すべてのディベロッパー");
   updateFilterOptions("genreFilter","genre","すべてのジャンル");
+  updateFilterOptions("seriesFilter","series","すべてのシリーズ");
   const groupSel=$("groupFilter"),oldGroup=groupSel.value;
   const groups=[...new Set(games.flatMap(g=>g.groups||[]).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));
   groupSel.innerHTML='<option value="">すべてのグループ</option>'+groups.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
@@ -198,6 +199,7 @@ function renderStats(){
       ${statsBarPanel("プラットフォーム別",platforms,total)}
       ${statsBarPanel("プレイ状況別",statuses,total)}
       ${statsBarPanel("ジャンル別（上位8件）",genres,total)}
+      ${statsBarPanel("シリーズ別（上位8件）",countValues(games.map(g=>g.series)).filter(x=>x[0]!=="未設定").slice(0,8),total)}
       ${statsBarPanel("パブリッシャー別（上位8件）",publishers,total)}
     </div>`;
 }
@@ -275,13 +277,13 @@ async function handleSave(e){
 $("gameForm").addEventListener("submit",handleSave);
 $("deleteBtn").onclick=async()=>{const id=$("gameId").value;if(!id)return;if(confirm("このゲームをコレクションから削除しますか？")){await deleteGame(id);$("gameDialog").close();await refresh();notify("削除しました");}};
 $("clearFiltersBtn").onclick=()=>{
-  ["searchInput","platformFilter","statusFilter","publisherFilter","developerFilter","genreFilter","groupFilter"].forEach(id=>$(id).value="");
+  ["searchInput","platformFilter","statusFilter","publisherFilter","developerFilter","genreFilter","seriesFilter","groupFilter"].forEach(id=>$(id).value="");
   $("sortSelect").value="registered-desc";
   localStorage.setItem("gs-sort","registered-desc");
   render();
   $("filterDrawer").open=false;
 };
-["searchInput","platformFilter","statusFilter","publisherFilter","developerFilter","genreFilter","groupFilter","sortSelect","columnsSelect"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",()=>{if(id==="sortSelect")localStorage.setItem("gs-sort",$(id).value);if(id==="columnsSelect")localStorage.setItem("gs-cols",$(id).value);render();}));
+["searchInput","platformFilter","statusFilter","publisherFilter","developerFilter","genreFilter","seriesFilter","groupFilter","sortSelect","columnsSelect"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",()=>{if(id==="sortSelect")localStorage.setItem("gs-sort",$(id).value);if(id==="columnsSelect")localStorage.setItem("gs-cols",$(id).value);render();}));
 
 $("bulkModeBtn").addEventListener("click",()=>{bulkMode=!bulkMode;if(!bulkMode)selectedIds.clear();render();});
 $("bulkCancel").addEventListener("click",()=>{bulkMode=false;selectedIds.clear();$("bulkStatus").value="";$("bulkGroupMode").value="none";$("bulkGroupName").value="";render();});
