@@ -507,4 +507,111 @@ $("restoreBtn").addEventListener("click",()=>$("restoreFile").click());
 $("backupBtn").addEventListener("click",()=>{$("dataMenu").open=false;});
 $("statsBtn").addEventListener("click",openStats);
 $("statsBack").addEventListener("click",closeStats);
+
+// IGDB検索はCloudflare Workerを経由する。APIキー・Twitch秘密情報はPWAに置かない。
+const API_PROXY_URL = ""; // Cloudflare Worker公開後に https://<worker> のURLを設定する
+let apiSearchRequestId = 0;
+let apiSearchResults = [];
+
+function setApiSearchStatus(message, state=""){
+  const el=$("apiSearchStatus");
+  if(!el)return;
+  el.textContent=message;
+  el.dataset.state=state;
+}
+function normalizeIgdbPlatformNames(names){
+  const text=(names||[]).join(" ").toLowerCase();
+  const choices=[
+    ["Nintendo Switch 2",/switch 2|nintendo switch 2/],
+    ["Nintendo Switch",/nintendo switch|switch/],
+    ["PS5",/playstation 5|playstation 5 pro|ps5/],
+    ["PS4",/playstation 4|ps4/],
+    ["Xbox Series X/S",/xbox series x|xbox series s/],
+    ["Xbox One",/xbox one/]
+  ];
+  return choices.filter(([,pattern])=>pattern.test(text)).map(([name])=>name);
+}
+function formatApiReleaseDate(value){
+  if(!value)return "";
+  const d=new Date(value);
+  if(Number.isNaN(d.getTime()))return "";
+  return d.toISOString().slice(0,10);
+}
+function renderApiSearchResults(items){
+  const root=$("apiSearchResults");
+  if(!root)return;
+  apiSearchResults=Array.isArray(items)?items:[];
+  if(!apiSearchResults.length){
+    root.innerHTML='<p class="api-search-empty">該当する候補がありませんでした。別の表記でも検索してください。</p>';
+    return;
+  }
+  root.innerHTML=apiSearchResults.map((item,index)=>{
+    const platforms=(item.platforms||[]).join("、")||"対応機種不明";
+    const cover=item.coverUrl?`<img src="${esc(item.coverUrl)}" alt="" loading="lazy">`:'<div class="api-result-no-cover">NO IMAGE</div>';
+    return `<button type="button" class="api-result" data-api-result="${index}">
+      <span class="api-result-cover">${cover}</span>
+      <span class="api-result-info"><strong>${esc(item.name||"タイトル不明")}</strong><small>${esc(item.releaseDate||"発売日不明")} ・ ${esc(platforms)}</small><small>${esc(item.publisher||"パブリッシャー不明")}</small></span>
+      <span class="api-result-add">選択</span>
+    </button>`;
+  }).join("");
+  root.querySelectorAll("[data-api-result]").forEach(button=>{
+    button.addEventListener("click",()=>applyApiSearchResult(apiSearchResults[Number(button.dataset.apiResult)]));
+  });
+}
+function applyApiSearchResult(item){
+  if(!item)return;
+  $("title").value=item.name||"";
+  const platformOptions=[...$("platform").options].map(o=>o.value).filter(Boolean);
+  const mapped=(item.platforms||[]).find(p=>platformOptions.includes(p));
+  if(mapped)$("platform").value=mapped;
+  $("releaseDate").value=item.releaseDate||"";
+  $("publisher").value=item.publisher||"";
+  $("developer").value=item.developer||"";
+  $("genre").value=(item.genres||[]).join("、");
+  $("series").value=item.franchise||"";
+  $("description").value=item.summary||"";
+  if(item.coverUrl){
+    // URL画像は自動で外部取得・保存しない。画像欄に出典を示し、手動確認を促す。
+    $("apiSearchStatus").textContent="候補情報を入力欄へ反映しました。画像は出典を確認してから手動で設定してください。";
+  }else{
+    $("apiSearchStatus").textContent="候補情報を入力欄へ反映しました。画像は取得できませんでした。";
+  }
+  $("apiSearchResults").innerHTML="";
+  $("apiSearchQuery").value=item.name||"";
+  $("title").focus();
+}
+async function runApiSearch(){
+  const query=$("apiSearchQuery").value.trim();
+  if(!query){setApiSearchStatus("ゲームタイトルを入力してください","error");return;}
+  if(!API_PROXY_URL){
+    setApiSearchStatus("API接続先が未設定です。Cloudflare Workerの準備後に検索できます。","warning");
+    return;
+  }
+  const requestId=++apiSearchRequestId;
+  const button=$("apiSearchBtn");
+  button.disabled=true;
+  setApiSearchStatus("検索しています…","loading");
+  $("apiSearchResults").innerHTML="";
+  try{
+    const url=new URL("/api/search",API_PROXY_URL);
+    url.searchParams.set("q",query);
+    const response=await fetch(url.toString(),{headers:{Accept:"application/json"}});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(payload.error||`APIエラー (${response.status})`);
+    if(requestId!==apiSearchRequestId)return;
+    renderApiSearchResults(payload.results||[]);
+    setApiSearchStatus(`${(payload.results||[]).length}件の候補が見つかりました。内容を確認して選択してください。`,"success");
+  }catch(error){
+    if(requestId!==apiSearchRequestId)return;
+    console.error("Game API search failed:",error);
+    setApiSearchStatus(`検索に失敗しました：${String(error.message||"通信エラー").slice(0,100)}`,"error");
+  }finally{
+    if(requestId===apiSearchRequestId)button.disabled=false;
+  }
+}
+$("apiSearchBtn").addEventListener("click",runApiSearch);
+$("apiSearchQuery").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){event.preventDefault();runApiSearch();}
+});
+
 (async()=>{try{db=await openDB();$("sortSelect").value=localStorage.getItem("gs-sort")||"registered-desc";$("columnsSelect").value=localStorage.getItem("gs-cols")||"4";await refresh();if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});}catch(e){console.error(e);notify("データベースを初期化できませんでした");}})();
