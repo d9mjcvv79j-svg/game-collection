@@ -322,7 +322,85 @@ async function exportBackup(){
   }
 }
 
+
+function restoreBackupImageValue(value){
+  if(value && typeof value==="object" && typeof value.dataUrl==="string"){
+    return value.dataUrl;
+  }
+  return value??null;
+}
+function normalizeRestoredGame(source){
+  const game={...source};
+  if(game.cover)game.cover=restoreBackupImageValue(game.cover);
+  if(Array.isArray(game.images)){
+    game.images=game.images.map(image=>{
+      if(!image || typeof image!=="object")return image;
+      return {...image,blob:restoreBackupImageValue(image.blob)};
+    });
+  }
+  return game;
+}
+function writeImportedGames(imported){
+  return new Promise((resolve,reject)=>{
+    let transaction;
+    try{
+      transaction=db.transaction(STORE,"readwrite");
+      const store=transaction.objectStore(STORE);
+      imported.forEach(game=>store.put(game));
+    }catch(error){reject(error);return;}
+    transaction.oncomplete=resolve;
+    transaction.onerror=()=>reject(transaction.error||new Error("復元トランザクションに失敗しました"));
+    transaction.onabort=()=>reject(transaction.error||new Error("復元が中断されました"));
+  });
+}
+async function importBackupFile(file){
+  const text=await file.text();
+  const payload=JSON.parse(text);
+  if(!payload || payload.format!=="game-shelf-backup" || payload.formatVersion!==1 || !Array.isArray(payload.games)){
+    throw new Error("Game Shelf形式のバックアップではありません");
+  }
+  if(payload.games.length===0)throw new Error("バックアップにゲームデータがありません");
+  const ids=new Set();
+  const imported=payload.games.map((item,index)=>{
+    if(!item || typeof item!=="object" || typeof item.id!=="string" || !item.id.trim() || typeof item.title!=="string" || !item.title.trim()){
+      throw new Error(`${index+1}件目のゲーム情報が不正です`);
+    }
+    if(ids.has(item.id))throw new Error("バックアップ内に重複したIDがあります");
+    ids.add(item.id);
+    return normalizeRestoredGame(item);
+  });
+  const existingIds=new Set(games.map(game=>game.id));
+  const overwritten=imported.filter(game=>existingIds.has(game.id)).length;
+  const added=imported.length-overwritten;
+  const ok=confirm(
+    `バックアップから${imported.length}本を読み込みます。\n\n`+
+    `新規追加：${added}本\n同じIDの既存データを上書き：${overwritten}本\n\n`+
+    `既存の別タイトルは削除されません。続行しますか？`
+  );
+  if(!ok)return;
+  await writeImportedGames(imported);
+  await refresh();
+  notify(`復元しました（追加 ${added}本・上書き ${overwritten}本）`);
+}
+async function handleRestoreSelection(event){
+  const input=event.target;
+  const file=input.files?.[0];
+  if(!file)return;
+  try{
+    await importBackupFile(file);
+  }catch(error){
+    console.error("Backup restore failed:",error);
+    notify(`復元失敗：${String(error?.message||"ファイルを確認してください").slice(0,65)}`);
+  }finally{
+    input.value="";
+    $("dataMenu").open=false;
+  }
+}
+
 $("backupBtn").addEventListener("click",exportBackup);
+$("restoreFile").addEventListener("change",handleRestoreSelection);
+$("restoreBtn").addEventListener("click",()=>$("restoreFile").click());
+$("backupBtn").addEventListener("click",()=>{$("dataMenu").open=false;});
 $("statsBtn").addEventListener("click",openStats);
 $("statsBack").addEventListener("click",closeStats);
 (async()=>{try{db=await openDB();$("sortSelect").value=localStorage.getItem("gs-sort")||"registered-desc";$("columnsSelect").value=localStorage.getItem("gs-cols")||"4";await refresh();if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});}catch(e){console.error(e);notify("データベースを初期化できませんでした");}})();
