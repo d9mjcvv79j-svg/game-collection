@@ -1,10 +1,10 @@
 const DB_NAME="game-shelf-beta", DB_VERSION=1, STORE="games";
 const $=id=>document.getElementById(id);
 let db, games=[], toastTimer;
-const fields=["title","platform","releaseDate","publisher","developer","genre","series","supportedLanguages","ageRating","playerCount","status","description","notes"];
-const fieldLabels={title:"タイトル",platform:"プラットフォーム",releaseDate:"発売日",publisher:"メーカー",developer:"開発会社",genre:"ジャンル",series:"シリーズ",supportedLanguages:"対応言語",ageRating:"年齢レーティング",playerCount:"プレイ人数",status:"プレイ状況",description:"作品説明",notes:"感想・メモ"};
+const fields=["title","platform","releaseDate","publisher","developer","genre","series","supportedLanguages","status","description","notes"];
+const fieldLabels={title:"タイトル",platform:"プラットフォーム",releaseDate:"発売日",publisher:"パブリッシャー",developer:"ディベロッパー",genre:"ジャンル",series:"シリーズ",supportedLanguages:"対応言語",status:"プレイ状況",description:"作品説明",notes:"作品説明・感想メモ"};
 function getProtectedFields(g){
-  if(Array.isArray(g?.manualFields))return g.manualFields;
+  if(Array.isArray(g?.manualFields))return g.manualFields.filter(k=>fields.includes(k));
   return fields.filter(k=>String(g?.[k]??"").trim()!=="");
 }
 function renderProtectionInfo(g){
@@ -73,7 +73,7 @@ function updateFilterSummary(){
   const label=$("activeFilterCount");
   if(label)label.textContent=active?`${active}件適用中`:"未設定";
 }
-function render(){updateFilterOptions("platformFilter","platform","すべての機種");updateFilterOptions("publisherFilter","publisher","すべてのメーカー");updateFilterOptions("developerFilter","developer","すべての開発会社");updateFilterOptions("genreFilter","genre","すべてのジャンル");const groupSel=$("groupFilter"),oldGroup=groupSel.value,groups=[...new Set(games.flatMap(g=>g.groups||[]).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));groupSel.innerHTML='<option value="">すべてのグループ</option>'+groups.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");groupSel.value=groups.includes(oldGroup)?oldGroup:"";updateFilterSummary();const a=filtered(),root=$("collection");root.style.gridTemplateColumns=`repeat(${$("columnsSelect").value},minmax(0,1fr))`;root.innerHTML=a.map(g=>{const main=primaryImage(g);return `<article class="game-card" data-id="${g.id}"><div class="cover-wrap">${main?`<img src="${imageUrl(main.blob)}" alt="${esc(g.title)}の画像">`:placeholder(g.title)}</div><div class="game-title">${esc(g.title)}</div><div class="game-sub">${esc(g.platform)} ・ ${esc(formatYear(g.releaseDate))}</div></article>`;}).join("");$("countLabel").textContent=`${a.length}本 / ${games.length}本`;$("emptyState").hidden=games.length!==0;$("noResults").hidden=games.length===0||a.length!==0;root.hidden=games.length===0||a.length===0;root.querySelectorAll(".game-card").forEach(el=>el.addEventListener("click",()=>openDetail(el.dataset.id)));}
+function render(){updateFilterOptions("platformFilter","platform","すべての機種");updateFilterOptions("publisherFilter","publisher","すべてのパブリッシャー");updateFilterOptions("developerFilter","developer","すべてのディベロッパー");updateFilterOptions("genreFilter","genre","すべてのジャンル");const groupSel=$("groupFilter"),oldGroup=groupSel.value,groups=[...new Set(games.flatMap(g=>g.groups||[]).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));groupSel.innerHTML='<option value="">すべてのグループ</option>'+groups.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");groupSel.value=groups.includes(oldGroup)?oldGroup:"";updateFilterSummary();const a=filtered(),root=$("collection");root.style.gridTemplateColumns=`repeat(${$("columnsSelect").value},minmax(0,1fr))`;root.innerHTML=a.map(g=>{const main=primaryImage(g);return `<article class="game-card" data-id="${g.id}"><div class="cover-wrap">${main?`<img src="${imageUrl(main.blob)}" alt="${esc(g.title)}の画像">`:placeholder(g.title)}</div><div class="game-title">${esc(g.title)}</div><div class="game-sub">${esc(g.platform)} ・ ${esc(formatYear(g.releaseDate))}</div></article>`;}).join("");$("countLabel").textContent=`${a.length}本 / ${games.length}本`;$("emptyState").hidden=games.length!==0;$("noResults").hidden=games.length===0||a.length!==0;root.hidden=games.length===0||a.length===0;root.querySelectorAll(".game-card").forEach(el=>el.addEventListener("click",()=>openDetail(el.dataset.id)));}
 
 let detailGameId=null, listScrollY=0;
 function detailField(label,value){
@@ -97,13 +97,11 @@ function openDetail(id){
         <h1 class="gs-detail-title">${esc(g.title)}</h1>
         <p class="gs-detail-sub">${esc(g.platform||"機種未設定")} ・ ${esc(formatYear(g.releaseDate))}</p>
         <div class="gs-detail-badges">${badges}</div>
-        ${detailField("メーカー",g.publisher)}
-        ${detailField("開発会社",g.developer)}
+        ${detailField("パブリッシャー",g.publisher)}
+        ${detailField("ディベロッパー",g.developer)}
         ${detailField("ジャンル",g.genre)}
         ${detailField("シリーズ",g.series)}
         ${detailField("対応言語",g.supportedLanguages)}
-        ${detailField("年齢レーティング",g.ageRating)}
-        ${detailField("プレイ人数",g.playerCount)}
       </div>
     </div>
     ${g.description?`<section class="gs-detail-section"><h3>作品説明</h3><div class="gs-detail-notes">${esc(g.description)}</div></section>`:""}
@@ -169,7 +167,7 @@ function renderStats(){
       ${statsBarPanel("プラットフォーム別",platforms,total)}
       ${statsBarPanel("プレイ状況別",statuses,total)}
       ${statsBarPanel("ジャンル別（上位8件）",genres,total)}
-      ${statsBarPanel("メーカー別（上位8件）",publishers,total)}
+      ${statsBarPanel("パブリッシャー別（上位8件）",publishers,total)}
     </div>`;
 }
 function openStats(){

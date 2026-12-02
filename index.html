@@ -10,10 +10,10 @@
   <link rel="stylesheet" href="./styles.css">
 
   <style>
-    .gs-detail{max-width:980px;margin:0 auto;padding:12px 0 28px}
+    .gs-detail{box-sizing:border-box;width:100%;max-width:980px;min-width:0;margin:0 auto;padding:12px 0 28px;overflow-x:clip}
     .gs-detail-toolbar{display:flex;justify-content:space-between;gap:12px;margin-bottom:18px}
-    .gs-detail-hero{display:grid;grid-template-columns:minmax(130px,260px) 1fr;gap:22px;align-items:start}
-    .gs-detail-cover{width:100%;aspect-ratio:3/4;object-fit:contain;background:#202328;border-radius:12px}
+    .gs-detail-hero{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;align-items:start;min-width:0}
+    .gs-detail-cover{display:block;width:100%;height:auto;max-width:100%;max-height:65vh;aspect-ratio:auto;object-fit:contain;object-position:center;background:#202328;border-radius:12px}
     .gs-detail-placeholder{min-height:210px;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;background:#202328;border-radius:12px;padding:16px;text-align:center;overflow-wrap:anywhere}
     .gs-detail-placeholder span{font-size:1.15rem;font-weight:700}
     .gs-detail-title{font-size:clamp(1.35rem,4vw,2rem);line-height:1.35;margin:0 0 8px}
@@ -23,7 +23,13 @@
     .gs-detail-section{margin-top:24px;padding-top:16px;border-top:1px solid rgba(128,128,128,.25)}
     .gs-detail-section h3{margin:0 0 12px;font-size:1.05rem}
     .gs-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
-    .gs-detail-field{min-width:0}
+    .gs-detail-field{min-width:0;overflow-wrap:anywhere}
+    #detailContent{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+    #detailContent,#detailContent *{box-sizing:border-box;min-width:0}
+    html,body{max-width:100%;overflow-x:hidden}
+    body{overscroll-behavior-x:none}
+    main{width:100%;min-width:0;max-width:100%;overflow-x:clip}
+    #detailContent img{display:block;max-width:100%;height:auto!important}
     .gs-detail-label{display:block;font-size:.78rem;opacity:.65;margin-bottom:4px}
     .gs-detail-value{white-space:pre-wrap;overflow-wrap:anywhere}
     .gs-detail-notes{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
@@ -45,7 +51,7 @@
     .gs-protection-panel{grid-column:1/-1;padding:12px;border:1px solid rgba(128,128,128,.28);border-radius:10px;background:rgba(128,128,128,.06)}
     .gs-protected-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     .gs-protected-list span{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(128,128,128,.16)}
-    @media(max-width:560px){.gs-detail-hero{grid-template-columns: minmax(105px,36%) 1fr;gap:14px}.gs-detail-grid{grid-template-columns:1fr}.gs-detail{padding-top:8px}}
+    @media(max-width:560px){.gs-detail-hero{grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:14px}.gs-detail-grid{grid-template-columns:1fr}.gs-detail{padding:8px 0 28px}.gs-detail-toolbar{min-width:0}.gs-detail-toolbar button{min-width:0;max-width:48%;white-space:normal}}
 
     .topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
     .topbar-actions button{white-space:nowrap}
@@ -101,7 +107,7 @@
   </header>
   <main>
     <section class="toolbar">
-      <input id="searchInput" class="search" type="search" placeholder="タイトル・メーカー・感想などを検索">
+      <input id="searchInput" class="search" type="search" placeholder="タイトル・パブリッシャー・感想などを検索">
       <details id="filterDrawer" class="filter-drawer">
         <summary><span>絞り込み・並び替え</span><span id="activeFilterCount" class="filter-count">未設定</span></summary>
         <div class="filter-drawer-content">
@@ -112,8 +118,8 @@
               <option>未プレイ</option><option>プレイ中</option><option>クリア済み</option>
               <option>中断</option><option>積みゲー</option><option>未クリアで終了</option>
             </select>
-            <select id="publisherFilter"><option value="">すべてのメーカー</option></select>
-            <select id="developerFilter"><option value="">すべての開発会社</option></select>
+            <select id="publisherFilter"><option value="">すべてのパブリッシャー</option></select>
+            <select id="developerFilter"><option value="">すべてのディベロッパー</option></select>
             <select id="genreFilter"><option value="">すべてのジャンル</option></select>
             <select id="groupFilter"><option value="">すべてのグループ</option></select>
             <select id="sortSelect">
@@ -160,13 +166,11 @@
           </select>
         </label>
         <label>発売日 <input id="releaseDate" type="date"></label>
-        <label>メーカー <input id="publisher" list="publisherSuggestions" placeholder="メーカー名"></label>
-        <label>開発会社 <input id="developer" list="developerSuggestions" placeholder="開発会社名"></label>
+        <label>パブリッシャー <input id="publisher" list="publisherSuggestions" placeholder="パブリッシャー名"></label>
+        <label>ディベロッパー <input id="developer" list="developerSuggestions" placeholder="ディベロッパー名"></label>
         <label>ジャンル <input id="genre" list="genreSuggestions" placeholder="例：アクション"></label>
         <label>シリーズ <input id="series" list="seriesSuggestions" placeholder="シリーズ名"></label>
         <label>対応言語 <input id="supportedLanguages" placeholder="例：日本語、英語"></label>
-        <label>年齢レーティング <input id="ageRating" placeholder="例：CERO D / ESRB T"></label>
-        <label>プレイ人数 <input id="playerCount" placeholder="例：1人、1〜4人"></label>
         <datalist id="publisherSuggestions"></datalist>
         <datalist id="developerSuggestions"></datalist>
         <datalist id="genreSuggestions"></datalist>
