@@ -100,6 +100,17 @@
     #gameDialog input,#gameDialog select,#gameDialog textarea{font-size:16px!important;max-width:100%;touch-action:manipulation}
     #gameDialog textarea{resize:vertical}
     @media(max-height:650px){#gameDialog{height:calc(100vh - 20px);max-height:calc(100vh - 20px)}}
+    /* iPhone: keep the editor scrollbar in its own right-side gutter. */
+    #gameDialog .form-grid{padding-right:18px;scrollbar-gutter:stable}
+    /* Native iOS date controls should align like the other text fields. */
+    #gameDialog input[type="date"]{text-align:left;text-align-last:left;direction:ltr;padding-left:10px;-webkit-appearance:none;appearance:none}
+    #gameDialog input[type="date"]::-webkit-date-and-time-value{text-align:left}
+    /* Compact manual-field protection panel. */
+    #gameDialog .gs-protection-panel{padding:8px 10px}
+    #gameDialog .gs-protection-panel>strong{display:block;font-size:13px;line-height:1.35}
+    #gameDialog .gs-protected-list{gap:5px;margin-top:5px}
+    #gameDialog .gs-protected-list span{font-size:11px;padding:3px 7px}
+
   </style>
 
   <title>Game Shelf</title>

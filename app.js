@@ -10,7 +10,7 @@ function getProtectedFields(g){
 function renderProtectionInfo(g){
   const root=$("fieldProtectionInfo");if(!root)return;
   const protectedFields=getProtectedFields(g);
-  root.innerHTML=`<strong>手動編集情報の保護</strong><p class="field-help">手入力した項目は、将来のAPI情報更新で自動上書きされないよう保護されます。既存の登録情報も手入力データとして扱います。</p><div class="gs-protected-list">${protectedFields.length?protectedFields.map(k=>`<span>${esc(fieldLabels[k]||k)}</span>`).join(""):'<span>現在、保護対象の項目はありません</span>'}</div>`;
+  root.innerHTML=`<strong>手動編集情報の保護</strong><div class="gs-protected-list">${protectedFields.length?protectedFields.map(k=>`<span>${esc(fieldLabels[k]||k)}</span>`).join(""):'<span>保護対象なし</span>'}</div>`;
 }
 // API連携実装時に使用する共通マージ処理。手動編集済みの項目はAPI値で上書きしない。
 function mergeApiData(game,apiData,sourceInfo={}){
