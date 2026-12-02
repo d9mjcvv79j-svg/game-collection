@@ -111,8 +111,8 @@
     #gameDialog .gs-protected-list{gap:5px;margin-top:5px}
     #gameDialog .gs-protected-list span{font-size:11px;padding:3px 7px}
 
-    #gameDialog input[type="date"]{display:block;box-sizing:border-box;width:100%;height:46px;min-height:46px;line-height:normal;padding:10px;background:#111417;border:1px solid var(--line);border-radius:7px;color:var(--text);font-size:16px!important;text-align:left;text-align-last:left;direction:ltr;-webkit-appearance:none;appearance:none}
-    #gameDialog input[type="date"]::-webkit-date-and-time-value{min-height:1.2em;text-align:left;display:flex;align-items:center}
+    #gameDialog input[type="date"]{display:block;box-sizing:border-box;width:100%;height:40px!important;min-height:40px!important;line-height:normal;padding:10px;background:#111417;border:1px solid var(--line);border-radius:7px;color:var(--text);font-size:16px!important;text-align:left;text-align-last:left;direction:ltr;-webkit-appearance:none;appearance:none}
+    #gameDialog input[type="date"]::-webkit-date-and-time-value{min-height:0;text-align:left;display:block;line-height:18px}
     .data-menu{position:relative}
     .data-menu>summary{list-style:none;cursor:pointer;white-space:nowrap}
     .data-menu>summary::-webkit-details-marker{display:none}
@@ -158,7 +158,16 @@
           <div class="filter-drawer-actions"><button type="button" id="clearFiltersBtn" class="ghost">条件を解除</button></div>
         </div>
       </details>
-      <div class="list-meta"><span id="countLabel">0本</span></div>
+      <div class="list-meta"><span id="countLabel">0本</span><button type="button" id="bulkModeBtn" class="ghost">一括編集</button></div>
+<div id="bulkToolbar" class="bulk-toolbar" hidden>
+ <div class="bulk-toolbar-head"><strong id="bulkSelectedCount">0本選択中</strong><button type="button" id="bulkSelectVisible" class="ghost">表示中を全選択</button><button type="button" id="bulkCancel" class="ghost">終了</button></div>
+ <div class="bulk-toolbar-fields">
+  <label>プレイ状況を変更<select id="bulkStatus"><option value="">変更しない</option><option>未プレイ</option><option>プレイ中</option><option>クリア済み</option><option>中断</option><option>積みゲー</option><option>未クリアで終了</option></select></label>
+  <label>グループ操作<select id="bulkGroupMode"><option value="none">変更しない</option><option value="add">グループを追加</option><option value="remove">グループを削除</option></select></label>
+  <label>グループ名<input id="bulkGroupName" placeholder="例：お気に入り"></label>
+ </div>
+ <button type="button" id="bulkApply" class="primary">選択したゲームに適用</button>
+</div>
     </section>
     <section id="collection" class="collection" aria-live="polite"></section>
     <section id="noResults" class="empty" hidden><div class="empty-icon">⌕</div><h2>該当するゲームがありません</h2><p>検索条件や絞り込み条件を変更してください。</p></section>
