@@ -303,14 +303,14 @@
       <input type="hidden" id="gameId">
       <section class="api-search-panel" aria-label="ゲーム情報検索">
         <div class="api-search-heading">
-          <div><strong>ゲーム情報を検索</strong><small>候補を選ぶと入力欄に反映されます。保存前に内容を確認できます。</small></div>
-          <span class="api-source-tag">IGDB</span>
+          <div><strong>ゲーム情報を検索</strong><small>RAWGの候補を選ぶと基本情報を入力できます。保存前に内容を確認してください。</small></div>
+          <span class="api-source-tag">RAWG</span>
         </div>
         <div class="api-search-controls">
           <input id="apiSearchQuery" type="search" placeholder="ゲームタイトルを入力" autocomplete="off">
-          <button type="button" id="apiSearchBtn" class="ghost">検索</button>
+          <button type="button" class="ghost" id="apiSearchBtn">検索</button>
         </div>
-        <div id="apiSearchStatus" class="api-search-status" role="status">API接続設定後に検索できます。</div>
+        <div id="apiSearchStatus" class="api-search-status" role="status">Cloudflare Workerの設定後に検索できます。</div>
         <div id="apiSearchResults" class="api-search-results"></div>
       </section>
       <div class="form-grid">
